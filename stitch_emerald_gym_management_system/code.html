@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gym Management System - Desktop Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#059669",
+                        "win-bg": "#f0f0f0",
+                        "win-border": "#d1d1d1",
+                        "win-header": "#ffffff",
+                        "win-accent": "#059669",
+                        "surface": "#ffffff"
+                    },
+                    "fontSize": {
+                        "win-label": ["11px", "14px"],
+                        "win-body": ["12px", "16px"],
+                        "win-title": ["14px", "20px"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            -webkit-font-smoothing: antialiased; 
+            background-color: #f0f0f0;
+        }
+        .acrylic { 
+            backdrop-filter: blur(12px) saturate(150%); 
+            background: rgba(255, 255, 255, 0.7); 
+        }
+        .win-button {
+            border: 1px solid #cccccc;
+            background: #fbfbfb;
+            transition: all 0.1s;
+        }
+        .win-button:hover {
+            background: #e5f1fb;
+            border-color: #0078d7;
+        }
+        .win-button:active {
+            background: #cce4f7;
+            border-color: #005499;
+        }
+        .win-button-primary {
+            background: #059669;
+            color: white;
+            border-color: #047857;
+        }
+        .win-button-primary:hover {
+            background: #047857;
+        }
+        .zebra-grid tr:nth-child(even) { background-color: #f9f9f9; }
+        .zebra-grid tr:hover { background-color: #e5f3ff !important; }
+        .sidebar-item:hover { background-color: rgba(5, 150, 105, 0.1); }
+        .sidebar-item.active { background-color: #059669; color: white; }
+        
+        /* Material Symbols compact sizing */
+        .material-symbols-outlined { 
+            font-size: 16px !important; 
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+        }
+    </style>
+</head>
+<body class="text-slate-800 overflow-hidden text-win-body">
+<!-- Desktop Shell -->
+<div class="flex flex-col h-screen">
+<!-- Top Header / Title Bar -->
+<header class="h-10 bg-win-header border-b border-win-border flex items-center justify-between px-3 shrink-0 z-50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">fitness_center</span>
+<h1 class="text-win-title font-semibold text-slate-700">Gym Management System</h1>
+<div class="h-4 w-px bg-win-border mx-2"></div>
+<div class="flex items-center gap-4 text-win-label text-slate-500">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined">person</span> Welcome, Admin</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined">schedule</span> Oct 24, 2023 • 09:45 AM</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="win-button p-1 rounded-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-600">account_circle</span>
+</button>
+<div class="flex items-center -mr-1">
+<button class="hover:bg-slate-200 p-1.5"><span class="material-symbols-outlined !text-[14px]">remove</span></button>
+<button class="hover:bg-slate-200 p-1.5"><span class="material-symbols-outlined !text-[14px]">check_box_outline_blank</span></button>
+<button class="hover:bg-red-500 hover:text-white p-1.5"><span class="material-symbols-outlined !text-[14px]">close</span></button>
+</div>
+</div>
+</header><nav class="h-7 bg-[#f0f0f0] border-b border-win-border flex items-center px-1 shrink-0 z-40 select-none">
+<div class="flex items-center h-full">
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">File</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">New Member</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Save</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Refresh</a>
+<div class="h-px bg-slate-200 my-1 mx-1"></div>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Exit</a>
+</div>
+</div>
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">Members</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Member List</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Add Member</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Search Member</a>
+<div class="h-px bg-slate-200 my-1 mx-1"></div>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Active Members</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Inactive Members</a>
+</div>
+</div>
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">View</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Dashboard</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Refresh Dashboard</a>
+</div>
+</div>
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">Tools</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Backup Database</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Restore Database</a>
+<div class="h-px bg-slate-200 my-1 mx-1"></div>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Database Connection</a>
+</div>
+</div>
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">Window</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Minimize</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Cascade</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Tile Horizontally</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">Tile Vertically</a>
+</div>
+</div>
+<div class="group relative h-full">
+<button class="px-3 h-full text-[12px] text-slate-700 hover:bg-primary hover:text-white transition-colors flex items-center">Help</button>
+<div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white border border-win-border shadow-lg py-1 z-[100]">
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">About</a>
+<a class="flex items-center px-3 py-1 text-[12px] hover:bg-primary hover:text-white" href="#">User Guide</a>
+</div>
+</div>
+</div>
+</nav>
+<div class="flex flex-1 overflow-hidden">
+<!-- Left Navigation Rail -->
+<aside class="w-48 bg-[#f3f3f3] border-r border-win-border flex flex-col shrink-0">
+<div class="p-2 space-y-0.5">
+<p class="text-[10px] font-bold text-slate-400 px-2 py-1 uppercase tracking-wider">Main</p>
+<a class="sidebar-item active flex items-center gap-2 px-3 py-1.5 rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-win-label">Dashboard</span>
+</a>
+<a class="sidebar-item flex items-center gap-2 px-3 py-1.5 rounded-sm transition-colors text-slate-600" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-win-label">Members</span>
+</a>
+</div>
+<div class="mt-auto p-2 border-t border-win-border">
+<a class="sidebar-item flex items-center gap-2 px-3 py-1.5 rounded-sm transition-colors text-slate-600" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-win-label">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Workspace -->
+<main class="flex-1 overflow-y-auto p-3 bg-win-bg">
+<div class="flex flex-col gap-3 max-w-7xl mx-auto">
+<!-- Summary Cards Row -->
+<div class="grid grid-cols-4 gap-3">
+<div class="acrylic border border-win-border p-3 shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-win-label font-semibold text-slate-500 uppercase tracking-tight">Total Members</span>
+<span class="material-symbols-outlined text-slate-400">groups</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="text-2xl font-light text-slate-800 tracking-tight">1,482</span>
+<span class="text-[10px] text-primary font-bold">+2.4%</span>
+</div>
+</div>
+<div class="acrylic border border-win-border p-3 shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-win-label font-semibold text-slate-500 uppercase tracking-tight">Active</span>
+<span class="material-symbols-outlined text-primary">check_circle</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="text-2xl font-light text-slate-800 tracking-tight">1,204</span>
+<span class="text-[10px] text-slate-400">81% ratio</span>
+</div>
+</div>
+<div class="acrylic border border-win-border p-3 shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-win-label font-semibold text-slate-500 uppercase tracking-tight">Inactive</span>
+<span class="material-symbols-outlined text-slate-400">block</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="text-2xl font-light text-slate-800 tracking-tight">278</span>
+<span class="text-[10px] text-orange-600">Action req.</span>
+</div>
+</div>
+<div class="acrylic border border-win-border p-3 shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-win-label font-semibold text-slate-500 uppercase tracking-tight">New (Month)</span>
+<span class="material-symbols-outlined text-primary">person_add</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="text-2xl font-light text-slate-800 tracking-tight">45</span>
+<span class="text-[10px] text-primary font-bold">↑ 12</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-3">
+<!-- Main Data Grid (Left 9 cols) -->
+<div class="col-span-9 flex flex-col border border-win-border bg-surface">
+<div class="px-3 py-2 border-b border-win-border bg-slate-50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-500">list_alt</span>
+<h3 class="font-semibold text-win-label">Recent Members Log</h3>
+</div>
+<div class="flex gap-1">
+<button class="win-button px-2 py-0.5 rounded-sm text-win-label flex items-center gap-1">
+<span class="material-symbols-outlined !text-[14px]">download</span> Export
+                                    </button>
+</div>
+</div>
+<div class="flex-1 overflow-auto bg-white min-h-[400px]">
+<table class="w-full text-left zebra-grid border-collapse">
+<thead class="sticky top-0 bg-[#f3f3f3] border-b border-win-border z-10">
+<tr class="text-win-label text-slate-600">
+<th class="px-3 py-1.5 font-semibold border-r border-win-border w-16">ID</th>
+<th class="px-3 py-1.5 font-semibold border-r border-win-border">Name</th>
+<th class="px-3 py-1.5 font-semibold border-r border-win-border">Phone</th>
+<th class="px-3 py-1.5 font-semibold border-r border-win-border">Join Date</th>
+<th class="px-3 py-1.5 font-semibold">Status</th>
+</tr>
+</thead>
+<tbody class="text-win-body">
+<tr class="border-b border-win-border">
+<td class="px-3 py-1 border-r border-win-border font-mono text-[11px]">M-9021</td>
+<td class="px-3 py-1 border-r border-win-border font-medium">Marcus Chen</td>
+<td class="px-3 py-1 border-r border-win-border text-slate-500">555-0129</td>
+<td class="px-3 py-1 border-r border-win-border">2023-10-12</td>
+<td class="px-3 py-1"><span class="text-primary font-semibold text-[11px] uppercase">Active</span></td>
+</tr>
+<tr class="border-b border-win-border">
+<td class="px-3 py-1 border-r border-win-border font-mono text-[11px]">M-9022</td>
+<td class="px-3 py-1 border-r border-win-border font-medium">Sarah Jenkins</td>
+<td class="px-3 py-1 border-r border-win-border text-slate-500">555-0382</td>
+<td class="px-3 py-1 border-r border-win-border">2023-10-15</td>
+<td class="px-3 py-1"><span class="text-primary font-semibold text-[11px] uppercase">Active</span></td>
+</tr>
+<tr class="border-b border-win-border">
+<td class="px-3 py-1 border-r border-win-border font-mono text-[11px]">M-9023</td>
+<td class="px-3 py-1 border-r border-win-border font-medium">David Miller</td>
+<td class="px-3 py-1 border-r border-win-border text-slate-500">555-0912</td>
+<td class="px-3 py-1 border-r border-win-border">2023-10-18</td>
+<td class="px-3 py-1"><span class="text-orange-600 font-semibold text-[11px] uppercase">Pending</span></td>
+</tr>
+<tr class="border-b border-win-border">
+<td class="px-3 py-1 border-r border-win-border font-mono text-[11px]">M-9024</td>
+<td class="px-3 py-1 border-r border-win-border font-medium">Robert Fox</td>
+<td class="px-3 py-1 border-r border-win-border text-slate-500">555-0441</td>
+<td class="px-3 py-1 border-r border-win-border">2023-10-20</td>
+<td class="px-3 py-1"><span class="text-primary font-semibold text-[11px] uppercase">Active</span></td>
+</tr>
+<tr class="border-b border-win-border">
+<td class="px-3 py-1 border-r border-win-border font-mono text-[11px]">M-9025</td>
+<td class="px-3 py-1 border-r border-win-border font-medium">Elena Rodriguez</td>
+<td class="px-3 py-1 border-r border-win-border text-slate-500">555-0772</td>
+<td class="px-3 py-1 border-r border-win-border">2023-10-21</td>
+<td class="px-3 py-1"><span class="text-slate-400 font-semibold text-[11px] uppercase">Inactive</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-3 py-1 border-t border-win-border bg-win-header text-win-label text-slate-400 flex justify-between">
+<span>Showing 5 of 1,482 entries</span>
+<span>Page 1 of 297</span>
+</div>
+</div>
+<!-- Quick Actions Panel (Right 3 cols) -->
+<div class="col-span-3 space-y-3">
+<div class="border border-win-border bg-surface flex flex-col">
+<div class="px-3 py-2 border-b border-win-border bg-slate-50">
+<h3 class="font-semibold text-win-label">Quick Actions</h3>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<button class="win-button win-button-primary px-3 py-1.5 rounded-sm text-win-label flex items-center justify-center gap-2">
+<span class="material-symbols-outlined !text-[14px]">person_add</span> Add Member
+                                    </button>
+<button class="win-button px-3 py-1.5 rounded-sm text-win-label flex items-center justify-center gap-2 text-slate-700">
+<span class="material-symbols-outlined !text-[14px]">manage_accounts</span> Manage Members
+                                    </button>
+<button class="win-button px-3 py-1.5 rounded-sm text-win-label flex items-center justify-center gap-2 text-slate-700">
+<span class="material-symbols-outlined !text-[14px]">search</span> Search Member
+                                    </button>
+<button class="win-button px-3 py-1.5 rounded-sm text-win-label flex items-center justify-center gap-2 text-slate-700">
+<span class="material-symbols-outlined !text-[14px]">refresh</span> Refresh
+                                    </button>
+</div>
+</div>
+<!-- System Status Mini-Card -->
+<div class="border border-win-border bg-surface p-3 space-y-2">
+<h3 class="font-semibold text-win-label text-slate-500 border-b border-slate-100 pb-1">System Health</h3>
+<div class="flex items-center justify-between text-win-label">
+<span>Database</span>
+<span class="text-primary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Online</span>
+</div>
+<div class="flex items-center justify-between text-win-label">
+<span>Server Load</span>
+<span class="text-slate-500">12%</span>
+</div>
+<div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[12%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- System Footer -->
+<footer class="h-6 bg-[#0078d4] text-white flex items-center justify-between px-3 shrink-0 text-[10px] z-50">
+<div class="flex gap-4 items-center">
+<span class="flex items-center gap-1 font-semibold uppercase tracking-wider">
+<span class="material-symbols-outlined !text-[12px]">verified</span> System Ready
+                </span>
+<span class="opacity-80">v2.4.0-stable</span>
+</div>
+<div class="flex gap-4">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined !text-[12px]">database</span> SQL-PROD-01</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined !text-[12px]">update</span> Last Sync: 45s ago</span>
+</div>
+</footer>
+</div>
+</body></html>

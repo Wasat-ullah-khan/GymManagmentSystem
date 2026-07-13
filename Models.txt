@@ -1,0 +1,29 @@
+Member
+------
+-MemberID (PK)
+-FirstName
+-LastName
+-Gender
+-DateOfBirth
+-Phone
+-Email (optional)
+-CNIC (optional)
+-JoinDate
+-PhotoPath
+-FingerprintTemplate
+-Status
+-CreatedAt
+-UpdatedAt
+
+
+User
+----
+-UserID (PK)
+-Username
+-PasswordHash
+-FullName
+-Role
+-Status
+-CreatedAt
+-LastLogin
+
