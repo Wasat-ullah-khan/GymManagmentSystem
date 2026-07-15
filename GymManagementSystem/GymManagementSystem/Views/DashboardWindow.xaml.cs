@@ -169,24 +169,39 @@ namespace GymManagementSystem.Views
             Close();
         }
 
-        private void BtnMembers_Click(object sender, RoutedEventArgs e)
+        private async void BtnMembers_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Members module will be implemented next.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            var manageWindow = new ManageMembersWindow();
+            manageWindow.Owner = this;
+            manageWindow.ShowDialog();
+            await RefreshDataAsync();
         }
 
-        private void BtnAddMember_Click(object sender, RoutedEventArgs e)
+        private async void BtnAddMember_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Add Member form will be implemented.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            var addWindow = new AddMemberWindow();
+            addWindow.Owner = this;
+            if (addWindow.ShowDialog() == true)
+            {
+                await RefreshDataAsync();
+            }
         }
 
-        private void BtnManageMembers_Click(object sender, RoutedEventArgs e)
+        private async void BtnManageMembers_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Manage Members module will be implemented.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            var manageWindow = new ManageMembersWindow();
+            manageWindow.Owner = this;
+            manageWindow.ShowDialog();
+            await RefreshDataAsync();
         }
 
-        private void BtnSearchMember_Click(object sender, RoutedEventArgs e)
+        private async void BtnSearchMember_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Search Member module will be implemented.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            var manageWindow = new ManageMembersWindow();
+            manageWindow.Owner = this;
+            manageWindow.Loaded += (s, args) => manageWindow.FocusSearch();
+            manageWindow.ShowDialog();
+            await RefreshDataAsync();
         }
 
         private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
