@@ -1,0 +1,164 @@
+<Window x:Class="GymManagementSystem.Views.SplashScreen"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GymPro – Gym Management System"
+        Height="500" Width="820"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <!-- Root border gives the rounded-corner window effect -->
+    <Border x:Name="rootBorder" CornerRadius="20" ClipToBounds="True">
+
+        <!-- Animated fade-in -->
+        <Border.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetName="rootBorder"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0" To="1"
+                                         Duration="0:0:0.6"
+                                         EasingFunction="{x:Null}"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Border.Triggers>
+
+        <Grid>
+            <!-- ─────────────────── BACKGROUND ─────────────────── -->
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0D0D1A" Offset="0"/>
+                    <GradientStop Color="#1A1A2E" Offset="0.55"/>
+                    <GradientStop Color="#16213E" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <!-- Decorative red glow (top-left) -->
+            <Ellipse Width="500" Height="500"
+                     HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-180,-200,0,0" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#40E94560" Offset="0"/>
+                        <GradientStop Color="Transparent"  Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Decorative gold glow (bottom-right) -->
+            <Ellipse Width="400" Height="400"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-120,-140" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#30F5A623" Offset="0"/>
+                        <GradientStop Color="Transparent"  Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- ─────────────────── MAIN CONTENT ─────────────────── -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                <!-- Logo circle -->
+                <Border Width="110" Height="110" CornerRadius="55"
+                        HorizontalAlignment="Center" Margin="0,0,0,24">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#E94560" Offset="0"/>
+                            <GradientStop Color="#C41230" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Effect>
+                        <DropShadowEffect Color="#E94560" BlurRadius="35"
+                                          ShadowDepth="0" Opacity="0.7"/>
+                    </Border.Effect>
+                    <TextBlock Text="💪" FontSize="48"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- App name -->
+                <TextBlock Text="GYM PRO"
+                           FontSize="44" FontWeight="Black"
+                           Foreground="White" FontFamily="Segoe UI"
+                           HorizontalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#E94560" BlurRadius="22"
+                                          ShadowDepth="0" Opacity="0.55"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <!-- Subtitle -->
+                <TextBlock Text="MANAGEMENT SYSTEM"
+                           FontSize="13" FontWeight="Light"
+                           Foreground="#8080A0" FontFamily="Segoe UI"
+                           HorizontalAlignment="Center"
+                           Margin="0,6,0,0"/>
+
+                <!-- Gradient accent bar -->
+                <Border Width="70" Height="3" CornerRadius="2"
+                        HorizontalAlignment="Center" Margin="0,22,0,22">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#E94560" Offset="0"/>
+                            <GradientStop Color="#F5A623" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- Tagline -->
+                <TextBlock Text="Your Complete Fitness Partner"
+                           FontSize="14" Foreground="#505070"
+                           FontFamily="Segoe UI" HorizontalAlignment="Center"
+                           Margin="0,0,0,44"/>
+
+                <!-- Progress bar track -->
+                <Grid Width="320" Margin="0,0,0,0">
+                    <Border Height="5" CornerRadius="3" Background="#1E1E36"/>
+                    <!-- Animated fill -->
+                    <Border x:Name="ProgressFill" Height="5" CornerRadius="3"
+                            HorizontalAlignment="Left" Width="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#E94560" Offset="0"/>
+                                <GradientStop Color="#F5A623" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#E94560" BlurRadius="8"
+                                              ShadowDepth="0" Opacity="0.6"/>
+                        </Border.Effect>
+                    </Border>
+                </Grid>
+
+                <!-- Loading text -->
+                <TextBlock x:Name="LoadingText"
+                           Text="Initializing..."
+                           FontSize="12" Foreground="#404060"
+                           FontFamily="Segoe UI"
+                           HorizontalAlignment="Center"
+                           Margin="0,12,0,0"/>
+
+            </StackPanel>
+
+            <!-- ─────────────────── FOOTER ─────────────────── -->
+            <StackPanel VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,22">
+                <TextBlock Text="Version 1.0.0"
+                           FontSize="11" Foreground="#2A2A4A"
+                           HorizontalAlignment="Center" FontFamily="Segoe UI"/>
+                <TextBlock Text="© 2026 GymPro. All Rights Reserved."
+                           FontSize="10" Foreground="#252545"
+                           HorizontalAlignment="Center" FontFamily="Segoe UI"
+                           Margin="0,3,0,0"/>
+            </StackPanel>
+
+        </Grid>
+    </Border>
+</Window>
