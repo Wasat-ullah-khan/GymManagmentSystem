@@ -19,6 +19,11 @@ namespace GymManagementSystem.Models
         public DateTime JoinDate { get; set; }
         public string? PhotoPath { get; set; }
         public byte[]? FingerprintTemplate { get; set; }
+
+        // ── Facial Recognition (Phase 1: OpenCV encoding stored as bytes) ──
+        public byte[]? FaceEncoding { get; set; }
+        public DateTime? FaceEnrolledAt { get; set; }
+
         public string Status { get; set; } = "Active";
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime? UpdatedAt { get; set; }

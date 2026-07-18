@@ -76,12 +76,15 @@ namespace GymManagementSystem.Services
             return await Task.Run(() =>
             {
                 string query = @"INSERT INTO Member 
-                                 (FirstName, LastName, Gender, DateOfBirth, Phone, Email, CNIC, JoinDate, PhotoPath, FingerprintTemplate, Status, CreatedAt) 
+                                 (FirstName, LastName, Gender, DateOfBirth, Phone, Email, CNIC, JoinDate, PhotoPath, FingerprintTemplate, FaceEncoding, FaceEnrolledAt, Status, CreatedAt) 
                                  VALUES 
-                                 (@FirstName, @LastName, @Gender, @DateOfBirth, @Phone, @Email, @CNIC, @JoinDate, @PhotoPath, @FingerprintTemplate, @Status, @CreatedAt)";
+                                 (@FirstName, @LastName, @Gender, @DateOfBirth, @Phone, @Email, @CNIC, @JoinDate, @PhotoPath, @FingerprintTemplate, @FaceEncoding, @FaceEnrolledAt, @Status, @CreatedAt)";
 
                 var fingerprintParam = new SqlParameter("@FingerprintTemplate", SqlDbType.VarBinary, -1);
                 fingerprintParam.Value = member.FingerprintTemplate ?? (object)DBNull.Value;
+
+                var faceParam = new SqlParameter("@FaceEncoding", SqlDbType.VarBinary, -1);
+                faceParam.Value = member.FaceEncoding ?? (object)DBNull.Value;
 
                 SqlParameter[] parameters = new SqlParameter[]
                 {
@@ -95,6 +98,8 @@ namespace GymManagementSystem.Services
                     new SqlParameter("@JoinDate", member.JoinDate),
                     new SqlParameter("@PhotoPath", member.PhotoPath ?? (object)DBNull.Value),
                     fingerprintParam,
+                    faceParam,
+                    new SqlParameter("@FaceEnrolledAt", member.FaceEnrolledAt ?? (object)DBNull.Value),
                     new SqlParameter("@Status", member.Status),
                     new SqlParameter("@CreatedAt", member.CreatedAt)
                 };
@@ -206,6 +211,8 @@ namespace GymManagementSystem.Services
                         JoinDate = Convert.ToDateTime(reader["JoinDate"]),
                         PhotoPath = reader["PhotoPath"] == DBNull.Value ? null : reader["PhotoPath"].ToString(),
                         FingerprintTemplate = reader["FingerprintTemplate"] == DBNull.Value ? null : (byte[])reader["FingerprintTemplate"],
+                        FaceEncoding = reader["FaceEncoding"] == DBNull.Value ? null : (byte[])reader["FaceEncoding"],
+                        FaceEnrolledAt = reader["FaceEnrolledAt"] == DBNull.Value ? null : (DateTime?)Convert.ToDateTime(reader["FaceEnrolledAt"]),
                         Status = reader["Status"].ToString() ?? "Active",
                         CreatedAt = Convert.ToDateTime(reader["CreatedAt"]),
                         UpdatedAt = reader["UpdatedAt"] == DBNull.Value ? null : (DateTime?)Convert.ToDateTime(reader["UpdatedAt"])
@@ -229,13 +236,18 @@ namespace GymManagementSystem.Services
                                     CNIC = @CNIC, 
                                     JoinDate = @JoinDate, 
                                     PhotoPath = @PhotoPath, 
-                                    FingerprintTemplate = @FingerprintTemplate, 
+                                    FingerprintTemplate = @FingerprintTemplate,
+                                    FaceEncoding = @FaceEncoding,
+                                    FaceEnrolledAt = @FaceEnrolledAt,
                                     Status = @Status, 
                                     UpdatedAt = @UpdatedAt 
                                  WHERE MemberID = @MemberID";
 
                 var fingerprintParam = new SqlParameter("@FingerprintTemplate", SqlDbType.VarBinary, -1);
                 fingerprintParam.Value = member.FingerprintTemplate ?? (object)DBNull.Value;
+
+                var faceParam = new SqlParameter("@FaceEncoding", SqlDbType.VarBinary, -1);
+                faceParam.Value = member.FaceEncoding ?? (object)DBNull.Value;
 
                 SqlParameter[] parameters = new SqlParameter[]
                 {
@@ -249,6 +261,8 @@ namespace GymManagementSystem.Services
                     new SqlParameter("@JoinDate", member.JoinDate),
                     new SqlParameter("@PhotoPath", member.PhotoPath ?? (object)DBNull.Value),
                     fingerprintParam,
+                    faceParam,
+                    new SqlParameter("@FaceEnrolledAt", member.FaceEnrolledAt ?? (object)DBNull.Value),
                     new SqlParameter("@Status", member.Status),
                     new SqlParameter("@UpdatedAt", DateTime.Now),
                     new SqlParameter("@MemberID", member.MemberID)
@@ -256,6 +270,40 @@ namespace GymManagementSystem.Services
 
                 int rowsAffected = DatabaseHelper.ExecuteNonQuery(query, parameters);
                 return rowsAffected > 0;
+            });
+        }
+
+        /// <summary>
+        /// Returns all members that have a face encoding stored.
+        /// Used by facial recognition matching.
+        /// </summary>
+        public static async Task<List<MemberModel>> GetMembersWithFaceEncodingAsync()
+        {
+            return await Task.Run(() =>
+            {
+                string query = @"SELECT MemberID, FirstName, LastName, Status, FaceEncoding
+                                 FROM Member
+                                 WHERE FaceEncoding IS NOT NULL AND Status = 'Active'";
+
+                var members = new List<MemberModel>();
+
+                using var conn = DatabaseHelper.GetConnection();
+                using var cmd = new SqlCommand(query, conn);
+                using var reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    members.Add(new MemberModel
+                    {
+                        MemberID  = Convert.ToInt32(reader["MemberID"]),
+                        FirstName = reader["FirstName"].ToString() ?? "",
+                        LastName  = reader["LastName"].ToString() ?? "",
+                        Status    = reader["Status"].ToString() ?? "Active",
+                        FaceEncoding = (byte[])reader["FaceEncoding"]
+                    });
+                }
+
+                return members;
             });
         }
 

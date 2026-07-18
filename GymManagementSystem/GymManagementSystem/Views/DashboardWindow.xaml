@@ -591,6 +591,46 @@
                                         </Style>
                                     </Button.Style>
                                 </Button>
+
+                                <!-- Face Recognition Entry Check — isolated, FaceRecognition/ -->
+                                <Button x:Name="BtnFaceCheck"
+                                        Content="📷 Member Entry Check"
+                                        Height="46" FontSize="13"
+                                        Margin="0,0,0,12"
+                                        DockPanel.Dock="Top"
+                                        Cursor="Hand"
+                                        BorderThickness="2"
+                                        BorderBrush="#1A6B3C"
+                                        Foreground="#38EF7D"
+                                        Background="#0A2A18"
+                                        Click="BtnFaceCheck_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="bd"
+                                                                Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="10">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#1538EF7D"/>
+                                                                <Setter TargetName="bd" Property="BorderBrush" Value="#38EF7D"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
                             </DockPanel>
                         </Grid>
                     </Border>

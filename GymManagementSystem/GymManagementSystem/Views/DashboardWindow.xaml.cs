@@ -1,10 +1,12 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using System.Threading.Tasks;
 using GymManagementSystem.Utilities;
 using GymManagementSystem.Services;
+using GymManagementSystem.FaceRecognition.Core;
 
 namespace GymManagementSystem.Views
 {
@@ -210,7 +212,92 @@ namespace GymManagementSystem.Views
         }
 
         // ═══════════════════════════════════════════════════════════════
-        //  FINGERPRINT USER LOGIN ATTEMPT (Biometrics — isolated)
+        //  FACE RECOGNITION ENTRY CHECK (isolated — FaceRecognition/)
+        //  Scans webcam, matches against all enrolled members in DB.
+        //  Phase 2: swap FaceService for a deep-learning model.
+        // ═══════════════════════════════════════════════════════════════
+
+        private async void BtnFaceCheck_Click(object sender, RoutedEventArgs e)
+        {
+            BtnFaceCheck.IsEnabled = false;
+            BtnFaceCheck.Content = "📷 Scanning...";
+
+            try
+            {
+                // Load all active members with face encodings from DB
+                var members = await MemberService.GetMembersWithFaceEncodingAsync();
+
+                if (members.Count == 0)
+                {
+                    MessageBox.Show(
+                        "No members have a face enrolled yet.\n\nEnroll a member's face via Add/Edit Member.",
+                        "No Face Data", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                // Open live camera window to capture face for matching
+                string cascadePath = System.IO.Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "haarcascade_frontalface_default.xml");
+
+                var captureWindow = new GymManagementSystem.FaceRecognition.OpenCV.FaceCaptureWindow(cascadePath);
+                captureWindow.Owner = this;
+                captureWindow.Title = "Member Entry — Face Scan";
+
+                bool? captured = captureWindow.ShowDialog();
+
+                if (captured != true || captureWindow.FaceEncodingBytes == null)
+                {
+                    // User cancelled
+                    return;
+                }
+
+                // Match captured encoding against DB
+                var encodings = members
+                    .Where(m => m.FaceEncoding != null)
+                    .Select(m => (m.MemberID, m.Name, m.FaceEncoding!));
+
+                IFaceService faceService = new GymManagementSystem.FaceRecognition.OpenCV.FaceService();
+
+                // Use the captured bytes directly for matching
+                var result = await faceService.MatchFromBytesAsync(captureWindow.FaceEncodingBytes, encodings);
+
+                if (result.IsMatched)
+                {
+                    var matched = members.FirstOrDefault(m => m.MemberID == result.MemberID);
+                    string status = matched?.Status ?? "Active";
+
+                    if (status == "Active")
+                    {
+                        MessageBox.Show(
+                            $"✅  Welcome, {result.MemberName}!\n\nEntry granted.",
+                            "Member Recognized", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show(
+                            $"⚠️  {result.MemberName} recognized but membership is {status}.\n\nEntry denied.",
+                            "Membership Inactive", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                }
+                else
+                {
+                    MessageBox.Show(
+                        $"❌  {result.Message}",
+                        "Entry Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Face recognition error: {ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                BtnFaceCheck.IsEnabled = true;
+                BtnFaceCheck.Content = "📷 Member Entry Check";
+            }
+        }
         //  Uses: GymManagementSystem.Biometrics.WindowsHello
         //  Phase 2: swap WindowsHelloService for ExternalScannerService
         // ═══════════════════════════════════════════════════════════════

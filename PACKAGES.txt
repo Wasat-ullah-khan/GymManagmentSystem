@@ -1,0 +1,17 @@
+NuGet Packages — Gym Management System
+=======================================
+
+Already included in GymManagementSystem.csproj (auto-restored by Visual Studio):
+
+  BCrypt.Net-Next          4.0.3         Password hashing
+  Microsoft.Data.SqlClient 5.1.6         SQL Server connection
+  OpenCvSharp4             4.10.0.*      Face recognition (OpenCV core)
+  OpenCvSharp4.runtime.win 4.10.0.*      OpenCV native binaries for Windows
+  OpenCvSharp4.Extensions  4.10.0.*      OpenCV utilities
+  OpenCvSharp4.WpfExtensions 4.10.0.*   OpenCV WPF bitmap support
+
+To restore: right-click solution in Visual Studio → Restore NuGet Packages
+Or run: dotnet restore
+
+Additional file required (already in project):
+  haarcascade_frontalface_default.xml   Face detector model (copies to output on build)

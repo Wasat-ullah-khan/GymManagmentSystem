@@ -66,7 +66,8 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left Side: Media Upload and Fingerprint Scanner Mock -->
-                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,16,0">
+                <StackPanel>
                     <!-- Photo Card -->
                     <Border Style="{StaticResource CardStyle}" Padding="20,16" Margin="0,0,0,16">
                         <StackPanel HorizontalAlignment="Center">
@@ -102,7 +103,23 @@
                             <Button x:Name="BtnScanFingerprint" Content="Scan Fingerprint" Style="{StaticResource SecondaryButtonStyle}" Height="34" FontSize="12" Margin="0,10,0,0" Padding="12,0" Click="BtnScanFingerprint_Click"/>
                         </StackPanel>
                     </Border>
+
+                    <!-- Face Recognition Section -->
+                    <Border Background="#0D0D1F" CornerRadius="12" Padding="16" Margin="0,0,0,16" BorderBrush="#1F1F35" BorderThickness="1">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="FACE RECOGNITION" FontSize="11" FontWeight="Bold" Foreground="#606080" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+
+                            <Border Width="64" Height="64" CornerRadius="32" Background="#121224" BorderBrush="#3A3A5C" BorderThickness="1.5" HorizontalAlignment="Center">
+                                <TextBlock Text="📷" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7"/>
+                            </Border>
+
+                            <TextBlock x:Name="TxtFaceStatus" Text="Not Enrolled" FontSize="12" FontWeight="SemiBold" Foreground="#A0A0B8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+
+                            <Button x:Name="BtnCaptureFace" Content="Capture Face" Style="{StaticResource SecondaryButtonStyle}" Height="34" FontSize="12" Margin="0,10,0,0" Padding="12,0" Click="BtnCaptureFace_Click"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- Right Side: Details Form Fields -->
                 <Grid Grid.Column="1">

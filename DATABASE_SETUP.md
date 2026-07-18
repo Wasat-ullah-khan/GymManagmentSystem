@@ -1,43 +1,41 @@
 # Database Setup
 
-## Quick Start
+## Quick Start (New Developer)
 
-1. Open **SQL Server Management Studio (SSMS)**
-2. Connect to your SQL Server instance
-3. Open `Scripts/001_InitializeDatabase.sql`
-4. Execute the script (F5)
+Run **one script** in SSMS:
 
-This will create the `GymManagementDB` database with:
-- User table (1 admin user)
-- Member table (2 test members)
+```
+Scripts/000_FullSetup.sql
+```
+
+This creates the database, all tables, and seeds default data.
+
+## Step-by-Step (Existing Setup)
+
+If you already have the DB and need to apply individual migrations:
+
+```
+Scripts/StepByStep/001_InitializeDatabase.sql
+Scripts/StepByStep/002_AddFacialRecognition.sql
+```
+
+Run in order.
 
 ## Default Login
 
-- **Username**: `admin`
-- **Password**: `Admin123`
+- Username: `admin`
+- Password: `Admin123`
 
 ## Connection String
 
-Update your `App.config` with:
+Update `DatabaseHelper.cs` in the `Database/` folder:
 
-```xml
-<connectionStrings>
-  <add name="GymDB" 
-       connectionString="Server=YOUR_SERVER;Database=GymManagementDB;Integrated Security=true;" 
-       providerName="System.Data.SqlClient"/>
-</connectionStrings>
+```csharp
+"Server=YOUR_SERVER_NAME;Database=GymManagementDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;"
 ```
 
-Replace `YOUR_SERVER` with:
-- `localhost` or `.` (local default instance)
-- `.\SQLEXPRESS` (SQL Server Express)
-- Your actual server name
+Common server names: `.` · `localhost` · `.\SQLEXPRESS` · your machine name
 
-## Future Scripts
+## Future Migrations
 
-As features are added, new scripts will appear in the `Scripts/` folder:
-- `002_AddAttendance.sql`
-- `003_AddMembership.sql`
-- etc.
-
-Run them in order to keep your database up to date.
+New features = new script in `Scripts/StepByStep/`. Run them in order and update `000_FullSetup.sql` to include the new changes.

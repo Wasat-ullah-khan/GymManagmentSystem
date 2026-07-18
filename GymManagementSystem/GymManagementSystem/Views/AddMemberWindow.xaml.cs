@@ -9,6 +9,7 @@ using Microsoft.Win32;
 using GymManagementSystem.Models;
 using GymManagementSystem.Services;
 using GymManagementSystem.Utilities;
+using GymManagementSystem.FaceRecognition.Core;
 
 namespace GymManagementSystem.Views
 {
@@ -20,6 +21,8 @@ namespace GymManagementSystem.Views
         private string? _selectedPhotoPath;
         private string? _existingPhotoPath;
         private byte[]? _fingerprintTemplate;
+        private byte[]? _faceEncoding;
+        private DateTime? _faceEnrolledAt;
         private bool _isEditMode = false;
         private int _memberId = 0;
 
@@ -105,6 +108,15 @@ namespace GymManagementSystem.Views
                     TxtFingerprintIcon.Opacity = 1.0;
                     TxtFingerprintIcon.Text = "✅";
                 }
+
+                // Face encoding
+                if (memberToEdit.FaceEncoding != null)
+                {
+                    _faceEncoding = memberToEdit.FaceEncoding;
+                    _faceEnrolledAt = memberToEdit.FaceEnrolledAt;
+                    TxtFaceStatus.Text = $"Face Enrolled ✅ ({memberToEdit.FaceEnrolledAt:MMM dd, yyyy})";
+                    TxtFaceStatus.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80));
+                }
             }
             else
             {
@@ -174,23 +186,21 @@ namespace GymManagementSystem.Views
         }
 
         // ═══════════════════════════════════════════════════════════════
-        //  FINGERPRINT ENROLLMENT (Biometrics — isolated)
-        //  Uses: GymManagementSystem.Biometrics.WindowsHello
-        //  Phase 2: swap WindowsHelloEnrollment for ExternalScannerService
+        //  FACIAL RECOGNITION ENROLLMENT (isolated — FaceRecognition/)
+        //  Phase 2: swap FaceService for a better model
         // ═══════════════════════════════════════════════════════════════
 
         private async void BtnScanFingerprint_Click(object sender, RoutedEventArgs e)
         {
-            // Check if fingerprint is available first
+            // Windows Hello verification — confirms admin identity only
+            // (See Biometrics/ folder for details)
             bool available = await GymManagementSystem.Biometrics.WindowsHello
                 .WindowsHelloEnrollment.IsFingerprintEnrolledAsync();
 
             if (!available)
             {
-                // Not enrolled — offer to open Windows Settings
                 var result = MessageBox.Show(
-                    "No fingerprint is enrolled on this device.\n\n" +
-                    "Would you like to open Windows Settings to enroll your fingerprint?",
+                    "No fingerprint is enrolled on this device.\n\nWould you like to open Windows Settings?",
                     "Fingerprint Not Enrolled",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
@@ -201,41 +211,71 @@ namespace GymManagementSystem.Views
                 return;
             }
 
-            // Fingerprint is enrolled — verify identity before capturing
-            TxtFingerprintStatus.Text = "Waiting for fingerprint...";
-            TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(245, 166, 35));
-
             var service = new GymManagementSystem.Biometrics.WindowsHello.WindowsHelloService();
             var fpResult = await service.VerifyAsync("Verify identity to enroll fingerprint for this member");
 
             if (fpResult.IsVerified)
             {
-                // Verification succeeded — store a placeholder template
-                // Phase 2: replace this with actual scanner template bytes
                 _fingerprintTemplate = new byte[256];
                 new Random().NextBytes(_fingerprintTemplate);
-
                 TxtFingerprintStatus.Text = "Enrolled Successfully";
                 TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80));
                 TxtFingerprintIcon.Opacity = 1.0;
                 TxtFingerprintIcon.Text = "✅";
-
-                MessageBox.Show(
-                    "Windows Hello verification succeeded.\nFingerprint enrollment recorded.",
-                    "Enrollment Complete",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("Windows Hello verification succeeded.\nFingerprint enrollment recorded.",
+                    "Enrollment Complete", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else
             {
                 TxtFingerprintStatus.Text = fpResult.Message;
                 TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(233, 69, 96));
+                MessageBox.Show($"Fingerprint enrollment failed.\n{fpResult.Message}",
+                    "Enrollment Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
 
-                MessageBox.Show(
-                    $"Fingerprint enrollment failed.\n{fpResult.Message}",
-                    "Enrollment Failed",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+        private async void BtnCaptureFace_Click(object sender, RoutedEventArgs e)
+        {
+            BtnCaptureFace.IsEnabled = false;
+            BtnCaptureFace.Content = "📷 Opening Camera...";
+
+            try
+            {
+                string cascadePath = System.IO.Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "haarcascade_frontalface_default.xml");
+
+                var captureWindow = new GymManagementSystem.FaceRecognition.OpenCV.FaceCaptureWindow(cascadePath);
+                captureWindow.Owner = this;
+
+                bool? result = captureWindow.ShowDialog();
+
+                if (result == true && captureWindow.Enrolled && captureWindow.FaceEncodingBytes != null)
+                {
+                    _faceEncoding = captureWindow.FaceEncodingBytes;
+                    _faceEnrolledAt = DateTime.Now;
+
+                    TxtFaceStatus.Text = "Face Enrolled ✅";
+                    TxtFaceStatus.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80));
+
+                    MessageBox.Show("Face captured and enrolled successfully!", "Face Enrollment",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else if (result == false)
+                {
+                    TxtFaceStatus.Text = _faceEncoding != null ? "Face Enrolled ✅" : "Not Enrolled";
+                }
+            }
+            catch (Exception ex)
+            {
+                TxtFaceStatus.Text = "Error";
+                MessageBox.Show($"Camera error: {ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                BtnCaptureFace.IsEnabled = true;
+                BtnCaptureFace.Content = "📷 Capture Face";
             }
         }
 
@@ -373,6 +413,8 @@ namespace GymManagementSystem.Views
                 JoinDate = joinDate!.Value,
                 PhotoPath = finalPhotoPath,
                 FingerprintTemplate = _fingerprintTemplate,
+                FaceEncoding = _faceEncoding,
+                FaceEnrolledAt = _faceEnrolledAt,
                 Status = status,
                 CreatedAt = DateTime.Now
             };
