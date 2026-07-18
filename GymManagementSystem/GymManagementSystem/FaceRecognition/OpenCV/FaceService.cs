@@ -1,74 +1,55 @@
 using GymManagementSystem.FaceRecognition.Core;
 using OpenCvSharp;
+using OpenCvSharp.Dnn;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace GymManagementSystem.FaceRecognition.OpenCV
 {
     /// <summary>
-    /// OpenCV-based face recognition service.
-    /// 
-    /// Enrollment:  webcam → detect face → extract pixels as encoding bytes → save to DB
-    /// Matching:    webcam → detect face → compare pixel similarity against all stored encodings
-    /// 
-    /// Phase 2 upgrade path:
-    ///   Replace pixel-based comparison with deep learning embeddings (e.g. dlib face_recognition)
-    ///   by swapping this class while keeping the same IFaceService interface.
-    /// 
-    /// Required NuGet packages:
-    ///   OpenCvSharp4
-    ///   OpenCvSharp4.runtime.win
-    ///   OpenCvSharp4.Extensions
-    /// 
-    /// Required file (copy to output dir):
-    ///   haarcascade_frontalface_default.xml  (included in OpenCvSharp4 package)
+    /// OpenCV DNN-based face recognition service.
+    /// Uses a pre-trained deep neural network (ResNet SSD) for detection —
+    /// significantly more accurate than Haar cascade, works at various angles and lighting.
+    ///
+    /// Required files (copied to output dir automatically):
+    ///   opencv_face_detector.pbtxt
+    ///   opencv_face_detector_uint8.pb
+    ///
+    /// Phase 2 upgrade: swap pixel-based matching with ArcFace ONNX embeddings
+    /// by replacing ComputeSimilarity() — interface and structure stay the same.
     /// </summary>
     public class FaceService : IFaceService
     {
-        // Similarity threshold — lower = stricter matching (0.0 to 1.0)
-        private const double MatchThreshold = 0.75;
+        // Match threshold — 0.0 to 1.0. Raise to be stricter.
+        private const double MatchThreshold = 0.70;
 
-        // Size to normalize face images for comparison
+        // DNN detection confidence threshold — ignore detections below this
+        private const float DetectionConfidence = 0.7f;
+
         private static readonly Size FaceSize = new Size(128, 128);
 
-        private readonly string _cascadePath;
+        private readonly string _prototxt;
+        private readonly string _caffeModel;
 
         public FaceService()
         {
-            // Look for cascade file next to the executable
-            _cascadePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "haarcascade_frontalface_default.xml");
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            _prototxt   = Path.Combine(baseDir, "opencv_face_detector.pbtxt");
+            _caffeModel = Path.Combine(baseDir, "opencv_face_detector_uint8.pb");
         }
 
-        /// <summary>
-        /// Opens webcam, captures a frame, detects face, returns encoding bytes.
-        /// </summary>
         public async Task<FaceResult> EnrollFaceAsync()
         {
-            return await Task.Run(() =>
-            {
-                try
-                {
-                    byte[]? encodingBytes = CaptureAndEncodeFromWebcam();
-
-                    if (encodingBytes == null)
-                        return FaceResult.NoFaceDetected();
-
-                    return FaceResult.Enrolled(encodingBytes);
-                }
-                catch (Exception ex)
-                {
-                    return FaceResult.Failed($"Enrollment error: {ex.Message}");
-                }
-            });
+            // Enrollment is handled by FaceCaptureWindow — this method is a fallback
+            return await Task.FromResult(FaceResult.Failed("Use FaceCaptureWindow for enrollment."));
         }
 
-        /// <summary>
-        /// Matches already-captured encoding bytes against stored encodings.
-        /// </summary>
-        public async Task<FaceResult> MatchFromBytesAsync(byte[] capturedEncoding, IEnumerable<(int MemberID, string MemberName, byte[] Encoding)> storedEncodings)
+        public async Task<FaceResult> MatchFromBytesAsync(
+            byte[] capturedEncoding,
+            IEnumerable<(int MemberID, string MemberName, byte[] Encoding)> storedEncodings)
         {
             return await Task.Run(() =>
             {
@@ -100,116 +81,116 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
             });
         }
 
-        /// <summary>
-        /// Opens webcam, captures face, compares against stored encodings.
-        /// </summary>
-        public async Task<FaceResult> MatchFaceAsync(IEnumerable<(int MemberID, string MemberName, byte[] Encoding)> storedEncodings)
+        public async Task<FaceResult> MatchFaceAsync(
+            IEnumerable<(int MemberID, string MemberName, byte[] Encoding)> storedEncodings)
         {
-            return await Task.Run(() =>
-            {
-                try
-                {
-                    byte[]? capturedEncoding = CaptureAndEncodeFromWebcam();
-
-                    if (capturedEncoding == null)
-                        return FaceResult.NoFaceDetected();
-
-                    // Compare against all stored encodings
-                    double bestScore = 0;
-                    int bestMemberID = 0;
-                    string bestMemberName = string.Empty;
-
-                    foreach (var (memberID, memberName, storedEncoding) in storedEncodings)
-                    {
-                        double score = ComputeSimilarity(capturedEncoding, storedEncoding);
-
-                        if (score > bestScore)
-                        {
-                            bestScore = score;
-                            bestMemberID = memberID;
-                            bestMemberName = memberName;
-                        }
-                    }
-
-                    if (bestScore >= MatchThreshold)
-                        return FaceResult.Matched(bestMemberID, bestMemberName);
-
-                    return FaceResult.NoMatch();
-                }
-                catch (Exception ex)
-                {
-                    return FaceResult.Failed($"Matching error: {ex.Message}");
-                }
-            });
-        }
-
-        // ── Private Helpers ────────────────────────────────────────────
-
-        /// <summary>
-        /// Opens webcam, captures one frame, detects face region,
-        /// resizes to standard size, returns as byte array.
-        /// Returns null if no face detected or camera unavailable.
-        /// </summary>
-        private byte[]? CaptureAndEncodeFromWebcam()
-        {
-            using var capture = new VideoCapture(0);
-
-            if (!capture.IsOpened())
-                return null;
-
-            // Allow camera to warm up
-            for (int i = 0; i < 10; i++)
-                capture.Grab();
-
-            using var frame = new Mat();
-            capture.Read(frame);
-
-            if (frame.Empty())
-                return null;
-
-            return ExtractFaceEncoding(frame);
+            return await Task.FromResult(FaceResult.Failed("Use FaceCaptureWindow for capture, then MatchFromBytesAsync."));
         }
 
         /// <summary>
-        /// Detects the largest face in a frame, crops it, resizes it,
-        /// and returns the raw pixel bytes as encoding.
+        /// Detects faces in a frame using OpenCV DNN (ResNet SSD).
+        /// Returns cropped, resized, encoded bytes of the largest detected face.
+        /// Returns null if no face detected or model files missing.
         /// </summary>
-        private byte[]? ExtractFaceEncoding(Mat frame)
+        public byte[]? ExtractFaceEncodingDNN(Mat frame)
         {
-            if (!File.Exists(_cascadePath))
-                throw new FileNotFoundException($"Haar cascade file not found at: {_cascadePath}");
+            if (!File.Exists(_prototxt) || !File.Exists(_caffeModel))
+                throw new FileNotFoundException("DNN model files not found. Ensure opencv_face_detector.pbtxt and opencv_face_detector_uint8.pb are in the output directory.");
 
-            using var cascade = new CascadeClassifier(_cascadePath);
+            using var net = CvDnn.ReadNetFromTensorflow(_caffeModel, _prototxt);
             using var gray = new Mat();
 
-            Cv2.CvtColor(frame, gray, ColorConversionCodes.BGR2GRAY);
-            Cv2.EqualizeHist(gray, gray);
+            int h = frame.Height;
+            int w = frame.Width;
 
-            var faces = cascade.DetectMultiScale(
-                gray,
-                scaleFactor: 1.1,
-                minNeighbors: 5,
-                minSize: new Size(60, 60));
+            // Prepare input blob — DNN expects 300x300 BGR image
+            using var blob = CvDnn.BlobFromImage(frame, 1.0, new Size(300, 300),
+                new Scalar(104, 117, 123), swapRB: false, crop: false);
 
-            if (faces.Length == 0)
+            net.SetInput(blob);
+            using var detections = net.Forward();
+
+            // detections shape: [1, 1, N, 7]
+            Rect bestFace = default;
+            float bestConf = 0;
+            bool faceFound = false;
+
+            for (int i = 0; i < detections.Size(2); i++)
+            {
+                float confidence = detections.At<float>(0, 0, i, 2);
+
+                if (confidence < DetectionConfidence)
+                    continue;
+
+                int x1 = (int)(detections.At<float>(0, 0, i, 3) * w);
+                int y1 = (int)(detections.At<float>(0, 0, i, 4) * h);
+                int x2 = (int)(detections.At<float>(0, 0, i, 5) * w);
+                int y2 = (int)(detections.At<float>(0, 0, i, 6) * h);
+
+                x1 = Math.Max(0, x1); y1 = Math.Max(0, y1);
+                x2 = Math.Min(w - 1, x2); y2 = Math.Min(h - 1, y2);
+
+                if (x2 <= x1 || y2 <= y1) continue;
+
+                if (confidence > bestConf)
+                {
+                    bestConf = confidence;
+                    bestFace = new Rect(x1, y1, x2 - x1, y2 - y1);
+                    faceFound = true;
+                }
+            }
+
+            if (!faceFound)
                 return null;
 
-            // Use the largest detected face
-            var face = LargestRect(faces);
-
-            // Crop and resize to standard encoding size
-            using var faceRegion = new Mat(gray, face);
+            using var faceRegion = new Mat(frame, bestFace);
             using var resized = new Mat();
             Cv2.Resize(faceRegion, resized, FaceSize);
 
-            // Return raw pixel bytes
             return resized.ToBytes(".png");
         }
 
         /// <summary>
-        /// Computes similarity between two face encodings (0.0 = different, 1.0 = identical).
-        /// Uses normalized cross-correlation on pixel data.
+        /// Returns all face detections in a frame with their bounding boxes.
+        /// Used by FaceCaptureWindow to draw rectangles on the live feed.
         /// </summary>
+        public List<Rect> DetectFacesDNN(Mat frame)
+        {
+            var result = new List<Rect>();
+
+            if (!File.Exists(_prototxt) || !File.Exists(_caffeModel))
+                return result;
+
+            using var net = CvDnn.ReadNetFromTensorflow(_caffeModel, _prototxt);
+
+            int h = frame.Height;
+            int w = frame.Width;
+
+            using var blob = CvDnn.BlobFromImage(frame, 1.0, new Size(300, 300),
+                new Scalar(104, 117, 123), swapRB: false, crop: false);
+
+            net.SetInput(blob);
+            using var detections = net.Forward();
+
+            for (int i = 0; i < detections.Size(2); i++)
+            {
+                float confidence = detections.At<float>(0, 0, i, 2);
+                if (confidence < DetectionConfidence) continue;
+
+                int x1 = Math.Max(0, (int)(detections.At<float>(0, 0, i, 3) * w));
+                int y1 = Math.Max(0, (int)(detections.At<float>(0, 0, i, 4) * h));
+                int x2 = Math.Min(w - 1, (int)(detections.At<float>(0, 0, i, 5) * w));
+                int y2 = Math.Min(h - 1, (int)(detections.At<float>(0, 0, i, 6) * h));
+
+                if (x2 > x1 && y2 > y1)
+                    result.Add(new Rect(x1, y1, x2 - x1, y2 - y1));
+            }
+
+            return result;
+        }
+
+        // ── Similarity ─────────────────────────────────────────────────
+
         private double ComputeSimilarity(byte[] encoding1, byte[] encoding2)
         {
             try
@@ -217,28 +198,14 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
                 using var mat1 = Mat.FromImageData(encoding1);
                 using var mat2 = Mat.FromImageData(encoding2);
 
-                if (mat1.Empty() || mat2.Empty())
-                    return 0;
+                if (mat1.Empty() || mat2.Empty()) return 0;
 
                 using var result = new Mat();
                 Cv2.MatchTemplate(mat1, mat2, result, TemplateMatchModes.CCoeffNormed);
                 result.MinMaxLoc(out _, out double maxVal);
-
                 return maxVal;
             }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        private static Rect LargestRect(Rect[] rects)
-        {
-            Rect largest = rects[0];
-            foreach (var r in rects)
-                if (r.Width * r.Height > largest.Width * largest.Height)
-                    largest = r;
-            return largest;
+            catch { return 0; }
         }
     }
 }

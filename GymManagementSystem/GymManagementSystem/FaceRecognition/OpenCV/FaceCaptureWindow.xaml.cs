@@ -1,23 +1,25 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Media.Imaging;
 using OpenCvSharp;
 using OpenCvSharp.WpfExtensions;
+using OcvRect = OpenCvSharp.Rect;
 
 namespace GymManagementSystem.FaceRecognition.OpenCV
 {
     /// <summary>
-    /// Live webcam preview window for face capture.
-    /// Shows the actual camera feed so the user can position their face.
-    /// Only enables the Capture button when a face is detected in the frame.
+    /// Live webcam preview window using OpenCV DNN face detection.
+    /// Shows real-time camera feed with a rectangle drawn around detected faces.
+    /// Capture button is enabled only when a face is detected.
     /// </summary>
     public partial class FaceCaptureWindow : System.Windows.Window
     {
         private VideoCapture? _capture;
-        private CascadeClassifier? _cascade;
         private CancellationTokenSource? _cts;
+        private readonly FaceService _faceService;
         private readonly string _cascadePath;
 
         public byte[]? FaceEncodingBytes { get; private set; }
@@ -27,6 +29,7 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
         {
             InitializeComponent();
             _cascadePath = cascadePath;
+            _faceService = new FaceService();
             Loaded += FaceCaptureWindow_Loaded;
             Closing += FaceCaptureWindow_Closing;
         }
@@ -53,23 +56,14 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
 
             if (!opened)
             {
-                TxtStatus.Text = "❌ Camera not available. Check your webcam connection.";
+                TxtStatus.Text = "❌ Camera not available. Check your webcam.";
                 return;
             }
 
-            if (!System.IO.File.Exists(_cascadePath))
-            {
-                TxtStatus.Text = "❌ Face detector file not found.";
-                return;
-            }
-
-            _cascade = new CascadeClassifier(_cascadePath);
             _cts = new CancellationTokenSource();
-
-            TxtStatus.Text = "✅ Camera ready — face the camera and click Capture";
             BtnCapture.IsEnabled = true;
+            TxtStatus.Text = "Face the camera and click Capture when ready";
 
-            // Start live preview loop
             _ = Task.Run(() => PreviewLoop(_cts.Token));
         }
 
@@ -81,48 +75,42 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
             {
                 try
                 {
-                    if (_capture == null || _capture.IsDisposed || !_capture.IsOpened()) break;
+                    if (_capture == null || !_capture.IsOpened()) break;
 
                     _capture.Read(frame);
-                    if (frame.Empty()) continue;
+                    if (frame.Empty()) { Thread.Sleep(30); continue; }
 
-                    // Detect faces
-                    using var gray = new Mat();
-                    Cv2.CvtColor(frame, gray, ColorConversionCodes.BGR2GRAY);
-                    Cv2.EqualizeHist(gray, gray);
+                    // DNN face detection
+                    List<OcvRect> faces = new List<OcvRect>();
+                    try { faces = _faceService.DetectFacesDNN(frame); }
+                    catch { }
 
-                    var faces = _cascade?.DetectMultiScale(gray, 1.1, 5, minSize: new OpenCvSharp.Size(60, 60)) ?? Array.Empty<OpenCvSharp.Rect>();
-
-                    // Draw rectangle around detected faces
+                    // Draw green rectangles around detected faces
                     using var display = frame.Clone();
                     foreach (var face in faces)
-                        Cv2.Rectangle(display, face, new Scalar(233, 69, 96), 2);
+                        Cv2.Rectangle(display, face, new Scalar(0, 220, 90), 2);
 
-                    // Update UI on main thread
                     var bitmap = display.Clone();
                     Dispatcher.Invoke(() =>
                     {
                         try
                         {
-                            if (!token.IsCancellationRequested)
-                            {
-                                ImgPreview.Source = BitmapSourceConverter.ToBitmapSource(bitmap);
-                                TxtStatus.Text = faces.Length > 0
-                                    ? $"✅ Face detected ({faces.Length}) — click Capture"
-                                    : "👤 No face detected — position your face in front of camera";
-                            }
+                            ImgPreview.Source = BitmapSourceConverter.ToBitmapSource(bitmap);
+                            TxtStatus.Text = faces.Count > 0
+                                ? $"✅ Face detected — click Capture"
+                                : "👤 No face detected — face the camera directly";
                         }
                         catch { }
                         finally { bitmap.Dispose(); }
                     });
                 }
-                catch
+                catch (ObjectDisposedException)
                 {
-                    // VideoCapture or other objects were disposed, exit loop
-                    break;
+                    break; // Camera was disposed — exit loop cleanly
                 }
+                catch { }
 
-                Thread.Sleep(30); // ~30fps
+                Thread.Sleep(30);
             }
         }
 
@@ -135,15 +123,7 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
             }
 
             using var frame = new Mat();
-            try
-            {
-                _capture.Read(frame);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to read from camera: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+            _capture.Read(frame);
 
             if (frame.Empty())
             {
@@ -151,27 +131,24 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
                 return;
             }
 
-            // Detect face in captured frame
-            using var gray = new Mat();
-            Cv2.CvtColor(frame, gray, ColorConversionCodes.BGR2GRAY);
-            Cv2.EqualizeHist(gray, gray);
-
-            var faces = _cascade?.DetectMultiScale(gray, 1.1, 5, minSize: new OpenCvSharp.Size(60, 60)) ?? Array.Empty<OpenCvSharp.Rect>();
-
-            if (faces.Length == 0)
+            // Extract face encoding using DNN
+            byte[]? encoding = null;
+            try { encoding = _faceService.ExtractFaceEncodingDNN(frame); }
+            catch (Exception ex)
             {
-                MessageBox.Show("No face detected in the captured frame.\nPlease face the camera directly.",
+                MessageBox.Show($"Detection error: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            if (encoding == null)
+            {
+                MessageBox.Show(
+                    "No face detected in the captured frame.\nPlease face the camera directly and try again.",
                     "No Face Detected", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            // Crop the largest face, resize, encode to bytes
-            var largestFace = LargestRect(faces);
-            using var faceRegion = new Mat(gray, largestFace);
-            using var resized = new Mat();
-            Cv2.Resize(faceRegion, resized, new OpenCvSharp.Size(128, 128));
-
-            FaceEncodingBytes = resized.ToBytes(".png");
+            FaceEncodingBytes = encoding;
             Enrolled = true;
 
             StopCamera();
@@ -186,53 +163,23 @@ namespace GymManagementSystem.FaceRecognition.OpenCV
             Close();
         }
 
-        private readonly object _cameraLock = new object();
-        private bool _isCameraStopped = false;
-
         private void StopCamera()
         {
-            lock (_cameraLock)
-            {
-                if (_isCameraStopped) return;
-                _isCameraStopped = true;
-            }
-
             _cts?.Cancel();
-            try
-            {
-                if (_capture != null)
-                {
-                    if (!_capture.IsDisposed)
-                    {
-                        _capture.Release();
-                        _capture.Dispose();
-                    }
-                    _capture = null;
-                }
-            }
-            catch { }
+            _cts = null;
+
+            var cap = _capture;
+            _capture = null;
 
             try
             {
-                if (_cascade != null)
-                {
-                    if (!_cascade.IsDisposed)
-                    {
-                        _cascade.Dispose();
-                    }
-                    _cascade = null;
-                }
+                cap?.Release();
+                cap?.Dispose();
             }
-            catch { }
-        }
-
-        private static OpenCvSharp.Rect LargestRect(OpenCvSharp.Rect[] rects)
-        {
-            OpenCvSharp.Rect largest = rects[0];
-            foreach (var r in rects)
-                if (r.Width * r.Height > largest.Width * largest.Height)
-                    largest = r;
-            return largest;
+            catch
+            {
+                // Already disposed by preview loop — safe to ignore
+            }
         }
     }
 }
