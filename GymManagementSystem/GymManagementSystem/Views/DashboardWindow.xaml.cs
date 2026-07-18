@@ -208,5 +208,60 @@ namespace GymManagementSystem.Views
         {
             await RefreshDataAsync();
         }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  FINGERPRINT USER LOGIN ATTEMPT (Biometrics — isolated)
+        //  Uses: GymManagementSystem.Biometrics.WindowsHello
+        //  Phase 2: swap WindowsHelloService for ExternalScannerService
+        // ═══════════════════════════════════════════════════════════════
+
+        private async void BtnFingerprintLogin_Click(object sender, RoutedEventArgs e)
+        {
+            BtnFingerprintLogin.IsEnabled = false;
+            BtnFingerprintLogin.Content = "Scanning...";
+
+            var service = new GymManagementSystem.Biometrics.WindowsHello.WindowsHelloService();
+
+            bool available = await service.IsAvailableAsync();
+
+            if (!available)
+            {
+                var answer = MessageBox.Show(
+                    "No fingerprint sensor or enrollment found on this device.\n\n" +
+                    "Would you like to open Windows Settings to enroll?",
+                    "Fingerprint Unavailable",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (answer == MessageBoxResult.Yes)
+                    GymManagementSystem.Biometrics.WindowsHello.WindowsHelloEnrollment.OpenEnrollmentSettings();
+
+                BtnFingerprintLogin.IsEnabled = true;
+                BtnFingerprintLogin.Content = "🔒 User Login Attempt";
+                return;
+            }
+
+            var result = await service.VerifyAsync("Verify your identity to access Gym Management System");
+
+            BtnFingerprintLogin.IsEnabled = true;
+            BtnFingerprintLogin.Content = "🔒 User Login Attempt";
+
+            if (result.IsVerified)
+            {
+                MessageBox.Show(
+                    "Identity verified successfully.\nAccess granted.",
+                    "Login Verified",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    $"Verification failed.\n{result.Message}",
+                    "Login Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
     }
 }

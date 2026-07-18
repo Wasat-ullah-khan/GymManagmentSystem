@@ -173,41 +173,69 @@ namespace GymManagementSystem.Views
             BtnRemovePhoto.Visibility = Visibility.Collapsed;
         }
 
-        // Mock Fingerprint Scan
-        private void BtnScanFingerprint_Click(object sender, RoutedEventArgs e)
+        // ═══════════════════════════════════════════════════════════════
+        //  FINGERPRINT ENROLLMENT (Biometrics — isolated)
+        //  Uses: GymManagementSystem.Biometrics.WindowsHello
+        //  Phase 2: swap WindowsHelloEnrollment for ExternalScannerService
+        // ═══════════════════════════════════════════════════════════════
+
+        private async void BtnScanFingerprint_Click(object sender, RoutedEventArgs e)
         {
-            try
+            // Check if fingerprint is available first
+            bool available = await GymManagementSystem.Biometrics.WindowsHello
+                .WindowsHelloEnrollment.IsFingerprintEnrolledAsync();
+
+            if (!available)
             {
-                TxtFingerprintStatus.Text = "Scanning...";
+                // Not enrolled — offer to open Windows Settings
+                var result = MessageBox.Show(
+                    "No fingerprint is enrolled on this device.\n\n" +
+                    "Would you like to open Windows Settings to enroll your fingerprint?",
+                    "Fingerprint Not Enrolled",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Yes)
+                    GymManagementSystem.Biometrics.WindowsHello.WindowsHelloEnrollment.OpenEnrollmentSettings();
+
+                return;
+            }
+
+            // Fingerprint is enrolled — verify identity before capturing
+            TxtFingerprintStatus.Text = "Waiting for fingerprint...";
+            TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(245, 166, 35));
+
+            var service = new GymManagementSystem.Biometrics.WindowsHello.WindowsHelloService();
+            var fpResult = await service.VerifyAsync("Verify identity to enroll fingerprint for this member");
+
+            if (fpResult.IsVerified)
+            {
+                // Verification succeeded — store a placeholder template
+                // Phase 2: replace this with actual scanner template bytes
+                _fingerprintTemplate = new byte[256];
+                new Random().NextBytes(_fingerprintTemplate);
+
+                TxtFingerprintStatus.Text = "Enrolled Successfully";
+                TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80));
+                TxtFingerprintIcon.Opacity = 1.0;
+                TxtFingerprintIcon.Text = "✅";
+
+                MessageBox.Show(
+                    "Windows Hello verification succeeded.\nFingerprint enrollment recorded.",
+                    "Enrollment Complete",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                TxtFingerprintStatus.Text = fpResult.Message;
                 TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(233, 69, 96));
 
-                var timer = new System.Windows.Threading.DispatcherTimer
-                {
-                    Interval = TimeSpan.FromMilliseconds(800)
-                };
-
-                timer.Tick += (s, args) =>
-                {
-                    timer.Stop();
-
-                    _fingerprintTemplate = new byte[256];
-                    var rand = new Random();
-                    rand.NextBytes(_fingerprintTemplate);
-
-                    TxtFingerprintStatus.Text = "Enrolled Successfully";
-                    TxtFingerprintStatus.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80));
-                    TxtFingerprintIcon.Opacity = 1.0;
-                    TxtFingerprintIcon.Text = "✅";
-                    
-                    MessageBox.Show("Biometric template captured and enrolled successfully!", "Biometric Scan", MessageBoxButton.OK, MessageBoxImage.Information);
-                };
-
-                timer.Start();
-            }
-            catch (Exception ex)
-            {
-                TxtFingerprintStatus.Text = "Scan Failed";
-                MessageBox.Show($"Scanner error: {ex.Message}", "Biometric Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Fingerprint enrollment failed.\n{fpResult.Message}",
+                    "Enrollment Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 
