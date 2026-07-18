@@ -99,10 +99,35 @@ namespace GymManagementSystem.Views
             }
         }
 
+        // ─── Window Chrome Handlers ───────────────────────────────────────
+
+        private void BtnMinimize_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState.Minimized;
+
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+
+        private void Window_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                RootBorder.CornerRadius = new CornerRadius(0);
+                BtnMaximize.Content = "▣"; // restore icon
+                BtnMaximize.ToolTip = "Restore";
+            }
+            else
+            {
+                RootBorder.CornerRadius = new CornerRadius(16);
+                BtnMaximize.Content = "▢"; // maximize icon
+                BtnMaximize.ToolTip = "Maximize";
+            }
+        }
+
         // Close window
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
-            DialogResult = true; // Signal dashboard that members view has closed (could have modified members)
             Close();
         }
 
@@ -111,10 +136,13 @@ namespace GymManagementSystem.Views
         {
             var addWindow = new AddMemberWindow();
             addWindow.Owner = this;
-            if (addWindow.ShowDialog() == true)
+            this.Hide();
+            addWindow.Closed += async (s, args) =>
             {
-                _ = LoadMembersAsync();
-            }
+                this.Show();
+                await LoadMembersAsync();
+            };
+            addWindow.Show();
         }
 
         // Launch Edit Screen
@@ -151,13 +179,16 @@ namespace GymManagementSystem.Views
                     return;
                 }
 
-                // Open dialog
+                // Open edit window with hide/show navigation
                 var editWindow = new AddMemberWindow(member);
                 editWindow.Owner = this;
-                if (editWindow.ShowDialog() == true)
+                this.Hide();
+                editWindow.Closed += async (s, args) =>
                 {
+                    this.Show();
                     await LoadMembersAsync();
-                }
+                };
+                editWindow.Show();
             }
             catch (Exception ex)
             {

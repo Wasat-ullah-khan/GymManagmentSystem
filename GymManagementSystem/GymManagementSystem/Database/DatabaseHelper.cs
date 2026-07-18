@@ -16,7 +16,7 @@ namespace GymManagementSystem.Database
         // Connection string — matches the SQL Server instance provided.
         // ---------------------------------------------------------------
         private const string ConnectionString =
-            "Server=WIN-V8QTVHJSO2F;" +
+            "Server=DESKTOP-FQNP6IB;" +
             "Database=GymManagementDB;" +
             "Integrated Security=True;" +
             "Encrypt=True;" +

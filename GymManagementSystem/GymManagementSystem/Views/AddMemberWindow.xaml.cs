@@ -135,10 +135,35 @@ namespace GymManagementSystem.Views
             }
         }
 
-        // Cancel / Close Dialog
+        // ─── Window Chrome Handlers ───────────────────────────────────────
+
+        private void BtnMinimize_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState.Minimized;
+
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+
+        private void Window_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                RootBorder.CornerRadius = new CornerRadius(0);
+                BtnMaximize.Content = "▣"; // restore icon
+                BtnMaximize.ToolTip = "Restore";
+            }
+            else
+            {
+                RootBorder.CornerRadius = new CornerRadius(16);
+                BtnMaximize.Content = "▢"; // maximize icon
+                BtnMaximize.ToolTip = "Maximize";
+            }
+        }
+
+        // Cancel / Close Window
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
-            DialogResult = false;
             Close();
         }
 
@@ -435,7 +460,6 @@ namespace GymManagementSystem.Views
 
                 if (success)
                 {
-                    DialogResult = true;
                     Close();
                 }
                 else

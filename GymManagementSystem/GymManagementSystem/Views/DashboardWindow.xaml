@@ -5,13 +5,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="GymPro – Dashboard"
-        Height="720" Width="1150"
-        MinHeight="650" MinWidth="1000"
+        Height="760" Width="1240"
+        MinHeight="680" MinWidth="1050"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        ResizeMode="CanResize"
+        ResizeMode="CanResizeWithGrip"
+        StateChanged="Window_StateChanged"
         d:Background="#0D0D1A">
 
     <Window.Resources>
@@ -39,28 +40,28 @@
             <Setter Property="Background" Value="#15152A"/>
             <Setter Property="Foreground" Value="#8080A0"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Padding" Value="14,10"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="BorderBrush" Value="#202040"/>
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="Height" Value="38"/>
         </Style>
 
         <Style TargetType="DataGridCell">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Padding" Value="14,9"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Padding="{TemplateBinding Padding}" 
-                                Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
+                        <Border Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </Border>
@@ -95,7 +96,7 @@
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="46"/>
+            <Setter Property="Height" Value="48"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -104,16 +105,16 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="border"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="8"
-                                Padding="16,0"
-                                Margin="0,3">
+                                CornerRadius="10"
+                                Padding="14,0"
+                                Margin="0,2">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="34"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ContentPresenter Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" FontSize="14" FontFamily="Segoe UI" FontWeight="SemiBold"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -129,24 +130,24 @@
 
         <Style x:Key="ActiveSidebarButtonStyle" TargetType="Button" BasedOn="{StaticResource SidebarButtonStyle}">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#20E94560"/>
+            <Setter Property="Background" Value="#22E94560"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="border"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="8"
-                                Padding="16,0"
-                                Margin="0,3"
+                                CornerRadius="10"
+                                Padding="14,0"
+                                Margin="0,2"
                                 BorderBrush="#E94560"
                                 BorderThickness="3,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="34"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ContentPresenter Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" FontSize="14" FontFamily="Segoe UI" FontWeight="SemiBold"/>
                             </Grid>
                         </Border>
                     </ControlTemplate>
@@ -156,17 +157,60 @@
 
         <!-- Stats Card Styling -->
         <Style x:Key="StatsCardStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="20,16"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="4" Opacity="0.3"/>
+                    <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="4" Opacity="0.3"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Quick Action button with icon -->
+        <Style x:Key="QuickActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#E94560" BlurRadius="0" ShadowDepth="0" Opacity="0" x:Name="glow"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.97" ScaleY="0.97"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
     </Window.Resources>
 
-    <Border CornerRadius="16" ClipToBounds="True">
+    <!-- Root border — clips children to rounded corners only when NOT maximized -->
+    <Border x:Name="RootBorder" CornerRadius="16" ClipToBounds="True">
         <Grid>
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -177,7 +221,7 @@
 
             <Grid.ColumnDefinitions>
                 <!-- Column 0: Sidebar -->
-                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="240"/>
                 <!-- Column 1: Main Content -->
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
@@ -185,98 +229,110 @@
             <!-- ═══════════════════════════════════════════════════════
                  LEFT SIDEBAR
             ═══════════════════════════════════════════════════════ -->
-            <Border Grid.Column="0" Background="#111122" BorderBrush="#1F1F35" BorderThickness="0,0,1,0"
-                    MouseLeftButtonDown="Window_MouseLeftButtonDown">
-                <Grid Margin="18,24">
+            <Border Grid.Column="0" Background="#0E0E20" BorderBrush="#1F1F38" BorderThickness="0,0,1,0">
+                <Grid Margin="16,24,16,18">
                     <Grid.RowDefinitions>
-                        <!-- Header / Logo -->
+                        <!-- Logo -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Navigation Items -->
+                        <!-- Divider -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Navigation -->
                         <RowDefinition Height="*"/>
-                        <!-- Footer Items -->
+                        <!-- Footer -->
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!-- Brand / Logo -->
-                    <StackPanel Grid.Row="0" Margin="4,0,4,30">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="38" Height="38" CornerRadius="10" Margin="0,0,12,0">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#E94560" Offset="0"/>
-                                        <GradientStop Color="#C41230" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <TextBlock Text="💪" FontSize="20"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="GYM PRO"
-                                           FontSize="18" FontWeight="Black"
-                                           Foreground="White" FontFamily="Segoe UI"/>
-                                <TextBlock Text="Management System"
-                                           FontSize="10" Foreground="#606080"
-                                           FontFamily="Segoe UI"/>
-                            </StackPanel>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="6,0,0,4">
+                        <Border Width="40" Height="40" CornerRadius="12" Margin="0,0,12,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#E94560" Offset="0"/>
+                                    <GradientStop Color="#C41230" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="💪" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="GYM PRO" FontSize="17" FontWeight="Black" Foreground="White" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Management System" FontSize="10" Foreground="#50507A" FontFamily="Segoe UI"/>
                         </StackPanel>
-                        <Rectangle Height="1" Fill="#14FFFFFF" Margin="0,18,0,0"/>
                     </StackPanel>
 
+                    <Rectangle Grid.Row="1" Height="1" Fill="#14FFFFFF" Margin="0,20,0,20"/>
+
                     <!-- Navigation menu -->
-                    <StackPanel Grid.Row="1">
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Text="MAIN MENU" FontSize="10" FontWeight="Bold" Foreground="#404060" FontFamily="Segoe UI" Margin="14,0,0,10"/>
+
                         <!-- Dashboard Button (Active) -->
                         <Button Style="{StaticResource ActiveSidebarButtonStyle}"
-                                Content="Dashboard">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="📊" FontSize="16" Foreground="White" HorizontalAlignment="Center"/>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
+                                Tag="Dashboard"
+                                Height="48">
+                            <TextBlock Text="📊" FontSize="17" VerticalAlignment="Center"/>
                         </Button>
 
                         <!-- Members Button -->
                         <Button Style="{StaticResource SidebarButtonStyle}"
-                                Content="Members"
+                                Tag="Members"
+                                Height="48"
                                 Click="BtnMembers_Click">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="👥" FontSize="16" Foreground="#8080A0" HorizontalAlignment="Center"/>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
+                            <TextBlock Text="👥" FontSize="17" VerticalAlignment="Center"/>
+                        </Button>
+
+                        <!-- Exercise Library Button -->
+                        <Button Style="{StaticResource SidebarButtonStyle}"
+                                Tag="Exercise Library"
+                                Height="48"
+                                Click="BtnExerciseLibrary_Click">
+                            <TextBlock Text="🏋️‍♂️" FontSize="17" VerticalAlignment="Center"/>
+                        </Button>
+
+                        <Rectangle Height="1" Fill="#10FFFFFF" Margin="0,16,0,16"/>
+                        <TextBlock Text="TOOLS" FontSize="10" FontWeight="Bold" Foreground="#404060" FontFamily="Segoe UI" Margin="14,0,0,10"/>
+
+                        <!-- Face Check -->
+                        <Button x:Name="BtnFaceCheck"
+                                Tag="Member Entry Check"
+                                Style="{StaticResource SidebarButtonStyle}"
+                                Height="48"
+                                Click="BtnFaceCheck_Click">
+                            <TextBlock Text="👤" FontSize="17" VerticalAlignment="Center"/>
+                        </Button>
+
+                        <!-- Fingerprint -->
+                        <Button x:Name="BtnFingerprintLogin"
+                                Tag="User Login Attempt"
+                                Style="{StaticResource SidebarButtonStyle}"
+                                Height="48"
+                                Click="BtnFingerprintLogin_Click">
+                            <TextBlock Text="🛡️" FontSize="17" VerticalAlignment="Center"/>
                         </Button>
                     </StackPanel>
 
                     <!-- Footer / Logout & Exit -->
-                    <StackPanel Grid.Row="2">
-                        <Rectangle Height="1" Fill="#14FFFFFF" Margin="0,0,0,18"/>
+                    <StackPanel Grid.Row="3">
+                        <Rectangle Height="1" Fill="#14FFFFFF" Margin="0,0,0,16"/>
 
-                        <!-- Logout -->
                         <Button Style="{StaticResource SidebarButtonStyle}"
-                                Content="Logout"
-                                Click="BtnLogout_Click"
-                                Foreground="#E94560">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="🔓" FontSize="16" Foreground="#E94560" HorizontalAlignment="Center"/>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
+                                Tag="Logout"
+                                Foreground="#E94560"
+                                Height="44"
+                                Click="BtnLogout_Click">
+                            <TextBlock Text="🚪" FontSize="17" VerticalAlignment="Center" Foreground="#E94560"/>
                         </Button>
 
-                        <!-- Exit -->
                         <Button Style="{StaticResource SidebarButtonStyle}"
-                                Content="Exit Application"
+                                Tag="Exit Application"
+                                Height="44"
                                 Click="BtnClose_Click"
-                                Margin="0,4,0,12">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="✕" FontSize="16" Foreground="#8080A0" HorizontalAlignment="Center"/>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
+                                Margin="0,2,0,10">
+                            <TextBlock Text="✕" FontSize="15" VerticalAlignment="Center" Foreground="#8080A0"/>
                         </Button>
 
+                        <!-- Version / Copyright -->
                         <TextBlock Text="Version 1.0.0" FontSize="10" Foreground="#303050" HorizontalAlignment="Center"/>
-                        <TextBlock Text="© 2026 GymPro Software" FontSize="9" Foreground="#202040" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                        <TextBlock Text="© 2026 GymPro" FontSize="9" Foreground="#202040" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -284,58 +340,85 @@
             <!-- ═══════════════════════════════════════════════════════
                  RIGHT MAIN CONTENT AREA
             ═══════════════════════════════════════════════════════ -->
-            <Grid Grid.Column="1" Margin="28,24">
+            <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
-                    <!-- Row 0: Top Header -->
+                    <!-- Row 0: Custom Title Bar -->
+                    <RowDefinition Height="52"/>
+                    <!-- Row 1: Page Heading -->
                     <RowDefinition Height="Auto"/>
-                    <!-- Row 1: Statistics Cards -->
+                    <!-- Row 2: Statistics Cards -->
                     <RowDefinition Height="Auto"/>
-                    <!-- Row 2: Grid & Actions Section -->
+                    <!-- Row 3: Grid & Actions Section -->
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- ── ROW 0: TOP HEADER ── -->
-                <Grid Grid.Row="0" Margin="0,0,0,24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                <!-- ── ROW 0: TITLE BAR with Window Chrome ── -->
+                <Border Grid.Row="0"
+                        Background="#0C0C1C"
+                        BorderBrush="#1A1A32"
+                        BorderThickness="0,0,0,1"
+                        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+                    <Grid Margin="20,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <!-- Greeting & Title -->
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Dashboard" FontSize="26" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="Welcome back, " FontSize="14" Foreground="#606080" FontFamily="Segoe UI"/>
-                            <TextBlock x:Name="TxtWelcomeUser" Text="Admin" FontSize="14" FontWeight="SemiBold" Foreground="#E94560" FontFamily="Segoe UI"/>
+                        <!-- Clock / DateTime -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="🕐" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtDateTime"
+                                       Text="Loading..."
+                                       FontSize="13"
+                                       Foreground="#8080A0"
+                                       FontFamily="Segoe UI"
+                                       FontWeight="Medium"
+                                       VerticalAlignment="Center"/>
                         </StackPanel>
-                    </StackPanel>
 
-                    <!-- Date/Time and Window Controls -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                        <!-- Clock Label -->
-                        <Border Background="#121224" CornerRadius="8" Padding="14,8" Margin="0,0,16,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtDateTime" Text="Loading date/time..." FontSize="13" Foreground="White" FontFamily="Segoe UI" FontWeight="Medium"/>
-                        </Border>
+                        <!-- Window Chrome Buttons -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0">
+                            <!-- Avatar -->
+                            <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,12,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#E94560" Offset="0"/>
+                                        <GradientStop Color="#F5A623" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock x:Name="TxtAvatarInit" Text="A" FontSize="13" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <!-- Minimize -->
+                            <Button x:Name="BtnMinimize" Content="─" Style="{StaticResource IconButtonStyle}" ToolTip="Minimize" Click="BtnMinimize_Click"/>
+                            <!-- Maximize / Restore -->
+                            <Button x:Name="BtnMaximize" Content="▢" Style="{StaticResource MaximizeIconButtonStyle}" Click="BtnMaximize_Click" Margin="4,0,0,0"/>
+                            <!-- Close -->
+                            <Button x:Name="BtnClose" Content="✕" Style="{StaticResource IconButtonStyle}" ToolTip="Close" Click="BtnClose_Click" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
-                        <!-- Profile Avatar Badge -->
-                        <Border Width="34" Height="34" CornerRadius="17" Margin="0,0,16,0" VerticalAlignment="Center">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#E94560" Offset="0"/>
-                                    <GradientStop Color="#F5A623" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock x:Name="TxtAvatarInit" Text="A" FontSize="15" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                <!-- ── ROW 1: PAGE HEADING ── -->
+                <Border Grid.Row="1" Margin="28,20,28,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Dashboard" FontSize="28" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="Welcome back, " FontSize="14" Foreground="#60607A" FontFamily="Segoe UI"/>
+                                <TextBlock x:Name="TxtWelcomeUser" Text="Admin" FontSize="14" FontWeight="SemiBold" Foreground="#E94560" FontFamily="Segoe UI"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="⟳  Refresh" Style="{StaticResource GhostButtonStyle}"
+                                Click="BtnRefresh_Click" VerticalAlignment="Center" Height="36" FontSize="13"/>
+                    </Grid>
+                </Border>
 
-                        <!-- Chrome buttons -->
-                        <Button x:Name="BtnMinimize" Content="─" Style="{StaticResource IconButtonStyle}" ToolTip="Minimize" Click="BtnMinimize_Click" VerticalAlignment="Center"/>
-                        <Button x:Name="BtnClose" Content="✕" Style="{StaticResource IconButtonStyle}" ToolTip="Close" Click="BtnClose_Click" Margin="4,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Grid>
-
-                <!-- ── ROW 1: STATISTICS CARDS ── -->
-                <Grid Grid.Row="1" Margin="0,0,0,24">
+                <!-- ── ROW 2: STATISTICS CARDS ── -->
+                <Grid Grid.Row="2" Margin="28,18,28,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
@@ -357,11 +440,13 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Total Members" FontSize="13" Foreground="#E0E0FF" FontFamily="Segoe UI" FontWeight="Medium"/>
-                                <TextBlock x:Name="TxtTotalMembers" Text="0" FontSize="32" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI" Margin="0,8,0,0"/>
-                                <TextBlock Text="Registered in system" FontSize="11" Foreground="#B0B0FF" FontFamily="Segoe UI" Margin="0,4,0,0"/>
+                                <TextBlock Text="TOTAL MEMBERS" FontSize="10" FontWeight="Bold" Foreground="#C0C0FF" FontFamily="Segoe UI"/>
+                                <TextBlock x:Name="TxtTotalMembers" Text="0" FontSize="36" FontWeight="Black" Foreground="White" FontFamily="Segoe UI" Margin="0,6,0,0"/>
+                                <TextBlock Text="Registered in system" FontSize="11" Foreground="#A0A0EE" FontFamily="Segoe UI" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="👥" FontSize="36" Opacity="0.4" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="48" Height="48" CornerRadius="14" Background="#20FFFFFF" VerticalAlignment="Center">
+                                <TextBlock Text="👥" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -379,11 +464,13 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Active Members" FontSize="13" Foreground="#E0FFE0" FontFamily="Segoe UI" FontWeight="Medium"/>
-                                <TextBlock x:Name="TxtActiveMembers" Text="0" FontSize="32" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI" Margin="0,8,0,0"/>
-                                <TextBlock Text="Currently active" FontSize="11" Foreground="#B0FFB0" FontFamily="Segoe UI" Margin="0,4,0,0"/>
+                                <TextBlock Text="ACTIVE MEMBERS" FontSize="10" FontWeight="Bold" Foreground="#C0FFE0" FontFamily="Segoe UI"/>
+                                <TextBlock x:Name="TxtActiveMembers" Text="0" FontSize="36" FontWeight="Black" Foreground="White" FontFamily="Segoe UI" Margin="0,6,0,0"/>
+                                <TextBlock Text="Currently active" FontSize="11" Foreground="#90FFCC" FontFamily="Segoe UI" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="🟢" FontSize="30" Opacity="0.4" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="48" Height="48" CornerRadius="14" Background="#20FFFFFF" VerticalAlignment="Center">
+                                <TextBlock Text="✅" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -401,11 +488,13 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Inactive Members" FontSize="13" Foreground="#FFE0E0" FontFamily="Segoe UI" FontWeight="Medium"/>
-                                <TextBlock x:Name="TxtInactiveMembers" Text="0" FontSize="32" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI" Margin="0,8,0,0"/>
-                                <TextBlock Text="Expired memberships" FontSize="11" Foreground="#FFB0B0" FontFamily="Segoe UI" Margin="0,4,0,0"/>
+                                <TextBlock Text="INACTIVE MEMBERS" FontSize="10" FontWeight="Bold" Foreground="#FFD0C0" FontFamily="Segoe UI"/>
+                                <TextBlock x:Name="TxtInactiveMembers" Text="0" FontSize="36" FontWeight="Black" Foreground="White" FontFamily="Segoe UI" Margin="0,6,0,0"/>
+                                <TextBlock Text="Expired memberships" FontSize="11" Foreground="#FFAAA0" FontFamily="Segoe UI" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="🔴" FontSize="30" Opacity="0.4" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="48" Height="48" CornerRadius="14" Background="#20FFFFFF" VerticalAlignment="Center">
+                                <TextBlock Text="⚠️" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -413,8 +502,8 @@
                     <Border Grid.Column="3" Style="{StaticResource StatsCardStyle}" Margin="10,0,0,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#F12711" Offset="0"/>
-                                <GradientStop Color="#F5AF19" Offset="1"/>
+                                <GradientStop Color="#F7971E" Offset="0"/>
+                                <GradientStop Color="#FFD200" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                         <Grid>
@@ -423,28 +512,30 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Joined This Month" FontSize="13" Foreground="#FFFFE0" FontFamily="Segoe UI" FontWeight="Medium"/>
-                                <TextBlock x:Name="TxtNewMembers" Text="0" FontSize="32" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI" Margin="0,8,0,0"/>
-                                <TextBlock Text="New registrations" FontSize="11" Foreground="#FFFFB0" FontFamily="Segoe UI" Margin="0,4,0,0"/>
+                                <TextBlock Text="JOINED THIS MONTH" FontSize="10" FontWeight="Bold" Foreground="#FFF0C0" FontFamily="Segoe UI"/>
+                                <TextBlock x:Name="TxtNewMembers" Text="0" FontSize="36" FontWeight="Black" Foreground="White" FontFamily="Segoe UI" Margin="0,6,0,0"/>
+                                <TextBlock Text="New registrations" FontSize="11" Foreground="#FFE080" FontFamily="Segoe UI" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="✨" FontSize="34" Opacity="0.4" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Width="48" Height="48" CornerRadius="14" Background="#20FFFFFF" VerticalAlignment="Center">
+                                <TextBlock Text="🚀" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Grid>
                     </Border>
                 </Grid>
 
-                <!-- ── ROW 2: DATA TABLE & QUICK ACTIONS ── -->
-                <Grid Grid.Row="2">
+                <!-- ── ROW 3: DATA TABLE & QUICK ACTIONS ── -->
+                <Grid Grid.Row="3" Margin="28,18,28,18">
                     <Grid.ColumnDefinitions>
-                        <!-- Column 0: Recent Members (2/3 width) -->
-                        <ColumnDefinition Width="2*"/>
-                        <!-- Column 1: Quick Actions (1/3 width) -->
+                        <!-- Recent Members (wider) -->
+                        <ColumnDefinition Width="2.2*"/>
+                        <!-- Quick Actions panel -->
                         <ColumnDefinition Width="1*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Recent Members Card -->
-                    <Border Grid.Column="0" Background="#121224" CornerRadius="14" Padding="20" Margin="0,0,12,0">
+                    <Border Grid.Column="0" Background="#10101E" CornerRadius="16" Margin="0,0,14,0">
                         <Border.Effect>
-                            <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="4" Opacity="0.4"/>
+                            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="4" Opacity="0.5"/>
                         </Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -452,27 +543,45 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,0,0,16">
-                                <TextBlock Text="Recent Members" FontSize="16" FontWeight="SemiBold" Foreground="White" FontFamily="Segoe UI"/>
-                                <TextBlock Text=" (Top 5 Last Registered)" FontSize="12" Foreground="#606080" FontFamily="Segoe UI" VerticalAlignment="Bottom"/>
-                            </StackPanel>
+                            <!-- Card Header -->
+                            <Border Grid.Row="0" BorderBrush="#1A1A32" BorderThickness="0,0,0,1" Padding="20,16">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <Border Width="6" Height="22" CornerRadius="3" Margin="0,0,12,0">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#E94560" Offset="0"/>
+                                                    <GradientStop Color="#F5A623" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <TextBlock Text="Recent Members" FontSize="15" FontWeight="SemiBold" Foreground="White" FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                                        <TextBlock Text=" · Top 5 Last Registered" FontSize="12" Foreground="#50507A" FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="View All →" Style="{StaticResource GhostButtonStyle}" Height="30" FontSize="12" Click="BtnManageMembers_Click"/>
+                                </Grid>
+                            </Border>
 
                             <!-- DataGrid -->
-                            <DataGrid Grid.Row="1" x:Name="DgRecentMembers" HeadersVisibility="Column">
+                            <DataGrid Grid.Row="1" x:Name="DgRecentMembers" HeadersVisibility="Column" Margin="0">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="ID" Binding="{Binding MemberID}" Width="60"/>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding MemberID}" Width="55"/>
                                     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
-                                    <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140"/>
-                                    <DataGridTextColumn Header="Join Date" Binding="{Binding JoinDate}" Width="110"/>
+                                    <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="130"/>
+                                    <DataGridTextColumn Header="Join Date" Binding="{Binding JoinDate}" Width="100"/>
                                     <DataGridTemplateColumn Header="Status" Width="90">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <Border CornerRadius="5" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding Status}" Value="Active">
-                                                                    <Setter Property="Background" Value="#184CAF50"/>
+                                                                    <Setter Property="Background" Value="#18388E3C"/>
                                                                     <Setter Property="BorderBrush" Value="#4CAF50"/>
                                                                     <Setter Property="BorderThickness" Value="1"/>
                                                                 </DataTrigger>
@@ -508,9 +617,9 @@
                     </Border>
 
                     <!-- Quick Actions Card -->
-                    <Border Grid.Column="1" Background="#121224" CornerRadius="14" Padding="20" Margin="12,0,0,0">
+                    <Border Grid.Column="1" Background="#10101E" CornerRadius="16" Margin="14,0,0,0">
                         <Border.Effect>
-                            <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="4" Opacity="0.4"/>
+                            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="4" Opacity="0.5"/>
                         </Border.Effect>
                         <Grid>
                             <Grid.RowDefinitions>
@@ -518,120 +627,105 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Text="Quick Actions" FontSize="16" FontWeight="SemiBold" Foreground="White" FontFamily="Segoe UI" Margin="0,0,0,24"/>
+                            <!-- Card Header -->
+                            <Border Grid.Row="0" BorderBrush="#1A1A32" BorderThickness="0,0,0,1" Padding="20,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="6" Height="22" CornerRadius="3" Margin="0,0,12,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#F5A623" Offset="0"/>
+                                                <GradientStop Color="#E94560" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <TextBlock Text="Quick Actions" FontSize="15" FontWeight="SemiBold" Foreground="White" FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
 
-                            <DockPanel Grid.Row="1" LastChildFill="False">
-                                <!-- Refresh Dashboard -->
-                                <Button Content="Refresh Stats" 
-                                        Style="{StaticResource GhostButtonStyle}" 
-                                        Height="42" FontSize="13" 
-                                        DockPanel.Dock="Bottom"
-                                        Click="BtnRefresh_Click"/>
+                            <!-- Action Buttons -->
+                            <StackPanel Grid.Row="1" Margin="18,18,18,18" VerticalAlignment="Top">
 
-                                <!-- Add Member -->
-                                <Button Content="Add New Member" 
-                                        Style="{StaticResource PrimaryButtonStyle}" 
-                                        Height="46" FontSize="13" 
-                                        Margin="0,0,0,12" 
-                                        DockPanel.Dock="Top"
-                                        Click="BtnAddMember_Click"/>
+                                <!-- Add New Member — Primary -->
+                                <Button Click="BtnAddMember_Click"
+                                        Height="50" Margin="0,0,0,10"
+                                        Style="{StaticResource QuickActionButtonStyle}">
+                                    <Button.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#E94560" Offset="0"/>
+                                            <GradientStop Color="#C41230" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Button.Background>
+                                    <Button.Effect>
+                                        <DropShadowEffect Color="#E94560" BlurRadius="18" ShadowDepth="0" Opacity="0.45"/>
+                                    </Button.Effect>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="➕" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Add New Member" FontSize="13" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <!-- Manage Members -->
-                                <Button Content="Manage Members" 
-                                        Style="{StaticResource SecondaryButtonStyle}" 
-                                        Height="46" FontSize="13" 
-                                        Margin="0,0,0,12" 
-                                        DockPanel.Dock="Top"
-                                        Click="BtnManageMembers_Click"/>
+                                <!-- Manage Members — Secondary -->
+                                <Button Click="BtnManageMembers_Click"
+                                        Height="50" Margin="0,0,0,10"
+                                        Style="{StaticResource QuickActionButtonStyle}"
+                                        Background="#1A1A30">
+                                    <Button.BorderBrush>
+                                        <SolidColorBrush Color="#E94560"/>
+                                    </Button.BorderBrush>
+                                    <Button.BorderThickness>2</Button.BorderThickness>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="👥" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Manage Members" FontSize="13" FontWeight="SemiBold" Foreground="#E94560" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
                                 <!-- Search Member -->
-                                <Button Content="Search Member" 
-                                        Style="{StaticResource SecondaryButtonStyle}" 
-                                        Height="46" FontSize="13" 
-                                        Margin="0,0,0,12" 
-                                        DockPanel.Dock="Top"
-                                        Click="BtnSearchMember_Click"/>
-
-                                <!-- Fingerprint Login Attempt — isolated, Windows Hello Phase 1 -->
-                                <Button x:Name="BtnFingerprintLogin"
-                                        Content="🔒 User Login Attempt"
-                                        Height="46" FontSize="13"
-                                        Margin="0,0,0,12"
-                                        DockPanel.Dock="Top"
-                                        Cursor="Hand"
-                                        BorderThickness="2"
-                                        BorderBrush="#5A5A8C"
-                                        Foreground="#A0A0C0"
-                                        Background="#1A1A2E"
-                                        Click="BtnFingerprintLogin_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="bd"
-                                                                Background="{TemplateBinding Background}"
-                                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                                CornerRadius="10">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="bd" Property="Background" Value="#25A0A0C0"/>
-                                                                <Setter TargetName="bd" Property="BorderBrush" Value="#A0A0C0"/>
-                                                            </Trigger>
-                                                            <Trigger Property="IsEnabled" Value="False">
-                                                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
+                                <Button Click="BtnSearchMember_Click"
+                                        Height="50" Margin="0,0,0,10"
+                                        Style="{StaticResource QuickActionButtonStyle}"
+                                        Background="#1A1A30">
+                                    <Button.BorderBrush>
+                                        <SolidColorBrush Color="#E94560"/>
+                                    </Button.BorderBrush>
+                                    <Button.BorderThickness>2</Button.BorderThickness>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔍" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Search Member" FontSize="13" FontWeight="SemiBold" Foreground="#E94560" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </Button>
 
-                                <!-- Face Recognition Entry Check — isolated, FaceRecognition/ -->
-                                <Button x:Name="BtnFaceCheck"
-                                        Content="📷 Member Entry Check"
-                                        Height="46" FontSize="13"
-                                        Margin="0,0,0,12"
-                                        DockPanel.Dock="Top"
-                                        Cursor="Hand"
-                                        BorderThickness="2"
-                                        BorderBrush="#1A6B3C"
-                                        Foreground="#38EF7D"
-                                        Background="#0A2A18"
-                                        Click="BtnFaceCheck_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="bd"
-                                                                Background="{TemplateBinding Background}"
-                                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                                CornerRadius="10">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="bd" Property="Background" Value="#1538EF7D"/>
-                                                                <Setter TargetName="bd" Property="BorderBrush" Value="#38EF7D"/>
-                                                            </Trigger>
-                                                            <Trigger Property="IsEnabled" Value="False">
-                                                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
+                                <Rectangle Height="1" Fill="#12FFFFFF" Margin="0,4,0,12"/>
+
+                                <!-- Face Entry Check -->
+                                <Button Click="BtnFaceCheck_Click"
+                                        Height="50" Margin="0,0,0,10"
+                                        Style="{StaticResource QuickActionButtonStyle}"
+                                        Background="#0A1F12">
+                                    <Button.BorderBrush>
+                                        <SolidColorBrush Color="#1A6B3C"/>
+                                    </Button.BorderBrush>
+                                    <Button.BorderThickness>2</Button.BorderThickness>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📷" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Member Entry Check" FontSize="13" FontWeight="SemiBold" Foreground="#38EF7D" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </Button>
-                            </DockPanel>
+
+                                <!-- Fingerprint / Windows Hello -->
+                                <Button Click="BtnFingerprintLogin_Click"
+                                        Height="50" Margin="0,0,0,0"
+                                        Style="{StaticResource QuickActionButtonStyle}"
+                                        Background="#12121E">
+                                    <Button.BorderBrush>
+                                        <SolidColorBrush Color="#5A5A8C"/>
+                                    </Button.BorderBrush>
+                                    <Button.BorderThickness>2</Button.BorderThickness>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔒" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="User Login Attempt" FontSize="13" FontWeight="SemiBold" Foreground="#A0A0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>

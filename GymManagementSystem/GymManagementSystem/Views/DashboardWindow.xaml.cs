@@ -141,6 +141,27 @@ namespace GymManagementSystem.Views
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
             => WindowState = WindowState.Minimized;
 
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+
+        private void Window_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                RootBorder.CornerRadius = new CornerRadius(0);
+                BtnMaximize.Content = "▣"; // restore icon
+                BtnMaximize.ToolTip = "Restore";
+            }
+            else
+            {
+                RootBorder.CornerRadius = new CornerRadius(16);
+                BtnMaximize.Content = "▢"; // maximize icon
+                BtnMaximize.ToolTip = "Maximize";
+            }
+        }
+
         private void BtnClose_Click(object sender, RoutedEventArgs e)
             => Application.Current.Shutdown();
 
@@ -175,35 +196,75 @@ namespace GymManagementSystem.Views
         {
             var manageWindow = new ManageMembersWindow();
             manageWindow.Owner = this;
-            manageWindow.ShowDialog();
-            await RefreshDataAsync();
+            manageWindow.Closed += async (s, args) =>
+            {
+                this.Show();
+                await RefreshDataAsync();
+            };
+            manageWindow.Show();
+            this.Hide();
+        }
+
+        private void BtnExerciseLibrary_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var exerciseWindow = new ManageExercisesWindow();
+                exerciseWindow.Owner = this;
+                exerciseWindow.Closed += async (s, args) =>
+                {
+                    this.Show();
+                    await RefreshDataAsync();
+                };
+                exerciseWindow.Show();
+                this.Hide();
+            }
+            catch (Exception ex)
+            {
+                this.Show();
+                MessageBox.Show($"Failed to open Exercise Library:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}", 
+                                "Launch Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private async void BtnAddMember_Click(object sender, RoutedEventArgs e)
         {
             var addWindow = new AddMemberWindow();
             addWindow.Owner = this;
-            if (addWindow.ShowDialog() == true)
+            addWindow.Closed += async (s, args) =>
             {
+                this.Show();
                 await RefreshDataAsync();
-            }
+            };
+            addWindow.Show();
+            this.Hide();
         }
 
         private async void BtnManageMembers_Click(object sender, RoutedEventArgs e)
         {
             var manageWindow = new ManageMembersWindow();
             manageWindow.Owner = this;
-            manageWindow.ShowDialog();
-            await RefreshDataAsync();
+            manageWindow.Closed += async (s, args) =>
+            {
+                this.Show();
+                await RefreshDataAsync();
+            };
+            manageWindow.Show();
+            this.Hide();
         }
 
         private async void BtnSearchMember_Click(object sender, RoutedEventArgs e)
         {
             var manageWindow = new ManageMembersWindow();
             manageWindow.Owner = this;
+            manageWindow.Closed += async (s, args) =>
+            {
+                this.Show();
+                await RefreshDataAsync();
+            };
             manageWindow.Loaded += (s, args) => manageWindow.FocusSearch();
-            manageWindow.ShowDialog();
-            await RefreshDataAsync();
+            manageWindow.Show();
+            this.Hide();
         }
 
         private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
